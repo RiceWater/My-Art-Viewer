@@ -4,8 +4,7 @@ import org.junit.Test
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import com.willchu.myartviewer.domains.home.HomeViewModel
-import com.willchu.myartviewer.domains.home.ScreenState
-import java.net.URL
+import com.willchu.myartviewer.domains.shared.ScreenState
 
 class HomeViewModelTests {
 
@@ -18,7 +17,7 @@ class HomeViewModelTests {
     @Test
     fun `when viewModel fetches artwork summaries with internet, it returns a list of artwork summaries`() {
         val viewModel = HomeViewModel()
-        viewModel.fetchArtworks()
+        viewModel.fetchArtworkSummaries(page = 1)
         assertEquals(MockNetworkService.sampleArtworkPreviews, viewModel.artworkPreviews)
     }
 }
