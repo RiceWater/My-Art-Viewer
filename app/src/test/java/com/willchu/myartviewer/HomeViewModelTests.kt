@@ -1,20 +1,23 @@
 package com.willchu.myartviewer
 
 import org.junit.Test
-import junit.framework.TestCase.assertTrue
-import junit.framework.TestCase.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
+import com.willchu.myartviewer.domains.home.HomeViewModel
+import com.willchu.myartviewer.domains.home.ScreenState
+import java.net.URL
 
 class HomeViewModelTests {
 
     @Test
     fun `when viewmodel is created, ScreenState is first set to loading`() {
         val viewModel = HomeViewModel()
-        assertTrue(ScreenState.LOADING, viewModel.screenState)
+        assertEquals(ScreenState.LOADING, viewModel.screenState)
     }
 
     @Test
-    fun `when viewModel fetches artwork previews with internet, it returns a list of artwork previews`() {
-        val viewModel = HomeViewmodel()
+    fun `when viewModel fetches artwork summaries with internet, it returns a list of artwork summaries`() {
+        val viewModel = HomeViewModel()
         viewModel.fetchArtworks()
         assertEquals(MockNetworkService.sampleArtworkPreviews, viewModel.artworkPreviews)
     }
