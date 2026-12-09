@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 data class ArtworkSummaryListResponse(
     val data: List<ArtworkSummaryResponse>
 )
+
 @Serializable
 data class ArtworkSummaryDataResponse(
     val data: ArtworkSummaryResponse
@@ -22,4 +23,12 @@ data class ArtworkSummaryResponse(
     val imageId: String,
     @SerialName("api_link")
     val link: String,
+)
+
+fun ArtworkSummaryResponse.toDomain(): ArtworkSummary = ArtworkSummary(
+    id = id,
+    title = title,
+    author = author,
+    imageId = imageId,
+    link = link
 )
