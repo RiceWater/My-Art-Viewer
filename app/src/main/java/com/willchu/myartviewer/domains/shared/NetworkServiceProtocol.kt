@@ -28,6 +28,16 @@ class NetworkService(val client: HttpClient): NetworkServiceProtocol {
     override fun getImageUrl(imageId: String) = "https://www.artic.edu/iiif/2/${imageId}/full/843,/0/default.jpg"
 }
 
+
+@Serializable
+data class ArtworkSummaryListResponse(
+    val data: List<ArtworkSummaryResponse>
+)
+@Serializable
+data class ArtworkSummaryResponse(
+    val data: ArtworkSummary
+)
+
 @Serializable
 data class ArtworkSummary(
     val id: Int,
