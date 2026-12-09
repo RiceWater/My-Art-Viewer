@@ -1,0 +1,25 @@
+package com.willchu.myartviewer.domains.shared.models
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class ArtworkSummaryListResponse(
+    val data: List<ArtworkSummaryResponse>
+)
+@Serializable
+data class ArtworkSummaryDataResponse(
+    val data: ArtworkSummaryResponse
+)
+
+@Serializable
+data class ArtworkSummaryResponse(
+    val id: Int,
+    val title: String,
+    @SerialName("artist_display")
+    val author: String,
+    @SerialName("image_id")
+    val imageId: String,
+    @SerialName("api_link")
+    val link: String,
+)
