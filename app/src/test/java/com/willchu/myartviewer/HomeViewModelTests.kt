@@ -8,13 +8,11 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.newSingleThreadContext
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
-
-
 class HomeViewModelTests {
 
     @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
@@ -42,9 +40,9 @@ class HomeViewModelTests {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `when viewModel fetches artwork summaries with internet, it returns a list of artwork summaries`() =
-        runBlocking(mainThreadSurrogate) {
+        runTest  {
             val viewModel = HomeViewModel()
             viewModel.fetchArtworkSummaries(page = 1)
-            assertEquals(12, viewModel.artworkSummaryList.count())
+            assertEquals(12, viewModel.artworkSummaryDTOList.count())
         }
 }
