@@ -19,13 +19,13 @@ class NetworkService(val client: HttpClient): NetworkServiceProtocol {
     val BASE_URL = "api.artic.edu/api/v1"
 
     override suspend fun fetchArtWorkSummaries(page: Int): ArtworkSummaryListResponse {
-        withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.IO) {
             val response: HttpResponse = client.request("artworks") {
                 method = HttpMethod.Get
             }
             return@withContext response.body<ArtworkSummaryListResponse>()
         }
-        // TODO: continue here
+
     }
 
     override fun getImageUrl(imageId: String) = "https://www.artic.edu/iiif/2/${imageId}/full/843,/0/default.jpg"

@@ -7,15 +7,30 @@ import com.willchu.myartviewer.domains.shared.NetworkRepository
 import com.willchu.myartviewer.domains.shared.NetworkService
 import com.willchu.myartviewer.domains.shared.ScreenState
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class HomeViewModel: ViewModel() {
+class HomeViewModel(
+    private val networkRepository: NetworkRepository =
+        NetworkRepository(
+            networkService = NetworkService(
+                client = KtorClient.getClient()
+            )
+        )
+): ViewModel() {
     var screenState = ScreenState.LOADING
-    val networkRepository = NetworkRepository(networkService = NetworkService(client = KtorClient.getClient()))
-    var artworkSummaryDTOList: List<ArtworkSummary> = listOf()
+    var artworkSummaryDTOList: MutableStateFlow<List<ArtworkSummary>> = MutableStateFlow(listOf())
     fun fetchArtworkSummaries(page: Int) {
         viewModelScope.launch {
-            artworkSummaryDTOList = networkRepository.fetchArtWorkSummaries(page = page)
+            networkRepository.fetchArtWorkSummaries(page = page)
+                .collect { list ->
+                    artworkSummaryDTOList.update { current ->
+                        current
+                        TODO("Convert all to flow and stateflow and then mock test")
+                        TODO("Basically, learn flow types and dispatchers")
+                    }
+                }
         }
     }
 }
