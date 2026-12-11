@@ -4,17 +4,27 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SearchBar
+import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.willchu.myartviewer.domains.home.HomeViewModel
+import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
 import com.willchu.myartviewer.ui.theme.MyArtViewerTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,7 +34,6 @@ class MainActivity : ComponentActivity() {
             MyArtViewerTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     HomeScreen(
-                        name = "Android",
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -33,16 +42,45 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    name: String,
-    viewModel: HomeViewModel = viewModel(),
+    modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = viewModel()
+) {
+    val artworkSummaryList = remember { viewModel.artworkSummaryList.value.toList() }
+    Column(modifier = modifier) {
+        val searchBarState = rememberSearchBarState()
+        SearchBar(
+            state = searchBarState,
+            inputField = {
+                SearchBarDefaults.InputField(
+                    query = "",
+                    onQueryChange = { },
+                    onSearch = { },
+                    expanded = false,
+                    onExpandedChange = {  }
+                )
+            }
+        )
+
+        ArtworkSummaryScrollView(artworkSummaryList = artworkSummaryList)
+    }
+}
+
+@Composable
+fun ArtworkSummaryScrollView(
+    artworkSummaryList: List<ArtworkSummary>,
     modifier: Modifier = Modifier
 ) {
-    Button(onClick = {
-        viewModel.fetchArtworkSummaries(page = 1)
-    }) {
-        Text(name)
+    val scrollState = rememberScrollState()
+    Column(modifier = modifier.verticalScroll(state = scrollState)) {
+        artworkSummaryList.forEach {
+            Column(modifier = Modifier) {
+                Text(text = it.title)
+                Text(text = it.author)
+            }
+        }
     }
 }
 
@@ -50,6 +88,6 @@ fun HomeScreen(
 @Composable
 fun GreetingPreview() {
     MyArtViewerTheme {
-        HomeScreen("Android")
+//        HomeScreen("Android")
     }
 }
