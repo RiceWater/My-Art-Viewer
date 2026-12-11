@@ -16,15 +16,14 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTests {
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Before
     fun setup() {
         Dispatchers.setMain(StandardTestDispatcher(TestScope().testScheduler))
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @After
     fun tearDown() {
         Dispatchers.resetMain()
@@ -36,13 +35,21 @@ class HomeViewModelTests {
         assertEquals(ScreenState.LOADING, viewModel.screenState)
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun `when viewModel fetches artwork summaries with internet, it returns a list of artwork summaries`() =
+    fun `when viewModel fetches artwork summaries successfully, it returns a list of artwork summaries`() =
         runTest {
             val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
             viewModel.fetchArtworkSummaries(page = 1)
             advanceUntilIdle()
             assertEquals(12, viewModel.artworkSummaryList.value.count())
+        }
+
+    @Test
+    fun `when viewModel fetches artwork summaries successfully, ScreenState is set to complete`() =
+        runTest {
+            val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
+            viewModel.fetchArtworkSummaries(page = 1)
+            advanceUntilIdle()
+            assertEquals(ScreenState.COMPLETE, viewModel.screenState)
         }
 }

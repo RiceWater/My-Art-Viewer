@@ -26,6 +26,7 @@ class HomeViewModel(
             networkRepository.fetchArtWorkSummaries(page = page)
                 .collect { list ->
                     artworkSummaryList.value = list
+                    screenState = ScreenState.COMPLETE
                 }
         }
     }
