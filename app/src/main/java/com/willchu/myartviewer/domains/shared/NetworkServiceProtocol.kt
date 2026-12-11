@@ -10,15 +10,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 interface NetworkServiceProtocol {
-    suspend fun fetchArtWorkSummaries(page: Int): ArtworkSummaryListResponse
+    suspend fun fetchArtworkSummaries(page: Int): ArtworkSummaryListResponse
     fun getImageUrl(imageId: String): String
 }
 
 class NetworkService(val client: HttpClient): NetworkServiceProtocol {
-    var response: HttpResponse? = null
     val BASE_URL = "api.artic.edu/api/v1"
 
-    override suspend fun fetchArtWorkSummaries(page: Int): ArtworkSummaryListResponse {
+    override suspend fun fetchArtworkSummaries(page: Int): ArtworkSummaryListResponse {
         return withContext(Dispatchers.IO) {
             val response: HttpResponse = client.request("artworks") {
                 method = HttpMethod.Get
