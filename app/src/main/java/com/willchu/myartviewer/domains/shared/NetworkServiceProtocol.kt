@@ -19,7 +19,7 @@ class NetworkService(val client: HttpClient): NetworkServiceProtocol {
 
     override suspend fun fetchArtworkSummaries(page: Int): ArtworkSummaryListResponse {
         return withContext(Dispatchers.IO) {
-            val response: HttpResponse = client.request("artworks") {
+            val response: HttpResponse = client.request("artworks?fields=id,title,artist_display,image_id,api_link") {
                 method = HttpMethod.Get
             }
             return@withContext response.body<ArtworkSummaryListResponse>()
