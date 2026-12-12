@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +26,8 @@ import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
 import com.willchu.myartviewer.ui.theme.MyArtViewerTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import kotlin.Int
+import kotlin.String
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,7 +77,11 @@ fun ArtworkSummaryScrollView(
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
-    Column(modifier = modifier.verticalScroll(state = scrollState)) {
+    Column(
+        modifier = modifier
+            .verticalScroll(state = scrollState)
+            .fillMaxWidth()
+    ) {
         artworkSummaryList.forEach {
             Column(modifier = Modifier) {
                 Text(text = it.title)
@@ -86,8 +93,15 @@ fun ArtworkSummaryScrollView(
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun ArtworkSummaryScrollViewPreview() {
+    val artworkSummaryList = List(12) { index ->
+        ArtworkSummary(id = index,
+            title = "String",
+            author =  "String",
+            imageId = "String",
+            link = "String")
+    }
     MyArtViewerTheme {
-//        HomeScreen("Android")
+        ArtworkSummaryScrollView(artworkSummaryList = artworkSummaryList)
     }
 }

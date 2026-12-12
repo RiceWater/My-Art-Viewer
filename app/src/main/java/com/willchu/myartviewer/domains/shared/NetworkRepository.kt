@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.flow
 interface NetworkRepositoryProtocol {
     suspend fun fetchArtWorkSummaries(page: Int): Flow<List<ArtworkSummary>>
 }
+
 class NetworkRepository(
     private val networkService: NetworkServiceProtocol
 ): NetworkRepositoryProtocol {
