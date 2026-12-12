@@ -8,17 +8,24 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -104,6 +111,7 @@ fun ArtworkSummaryScrollView(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(size = 8.dp))
                     .background(Color.Blue)
+                    .border(width = 1.dp, color = Color.Red, shape = RoundedCornerShape(size = 8.dp))
             )
         }
     }
@@ -129,19 +137,25 @@ fun ArtworkSummaryCardView(
                 onClick = {
                     print("Button Pressed")
                 },
-                modifier = Modifier.align(Alignment.TopEnd)
+                contentPadding = PaddingValues.Zero,
+                shape = CircleShape,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .windowInsetsPadding(
+                        insets = WindowInsets(right = 8.dp, top = 8.dp)
+                    )
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_launcher_foreground),
-                    contentDescription = ""
+                    contentDescription = "",
+                    modifier = Modifier.size(40.dp)
                 )
             }
         }
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier
-                .padding(top = 16.dp, bottom = 16.dp)
-
+                .padding(16.dp)
         ) {
             Text(
                 text = artworkSummary.title,
