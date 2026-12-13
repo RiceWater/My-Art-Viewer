@@ -29,7 +29,7 @@ fun ArtworkSummaryResponse.toDomain(): ArtworkSummary = ArtworkSummary(
     id = id,
     title = title,
     author = author,
-    imageId = imageId,
-    link = link,
+    imageLink = "https://www.artic.edu/iiif/2/${imageId}/full/843,/0/default.jpg",
+    artworkLink = link,
     isFavorite = false
 )

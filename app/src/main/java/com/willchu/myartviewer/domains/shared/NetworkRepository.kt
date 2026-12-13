@@ -31,8 +31,8 @@ class MockNetworkRepository: NetworkRepositoryProtocol {
                 id = counter,
                 title = "String",
                 author =  "String",
-                imageId = "String",
-                link = "String",
+                imageLink = "String",
+                artworkLink = "String",
                 isFavorite = false
             )
         })

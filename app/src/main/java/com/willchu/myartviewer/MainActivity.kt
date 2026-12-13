@@ -1,10 +1,10 @@
 package com.willchu.myartviewer
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -43,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -129,18 +129,26 @@ fun ArtworkSummaryCardView(
     modifier: Modifier = Modifier,
     onToggleFavorite: () -> Unit,
 ) {
+    Log.i("ASD", artworkSummary.artworkLink)
     Column(
         modifier = modifier
     ) {
         Box {
             val iconResource = if (!artworkSummary.isFavorite) R.drawable.favorite else R.drawable.favorite_filled
-            Image(
-                painter = painterResource(R.drawable.ic_launcher_background),
-                contentDescription = "",
+            AsyncImage(
+                model = artworkSummary.imageLink,
+                contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .size(width = 250.dp, height = 250.dp)
             )
+//            Image(
+//                painter = painterResource(R.drawable.ic_launcher_background),
+//                contentDescription = "",
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .size(width = 250.dp, height = 250.dp)
+//            )
             Button(
                 onClick = onToggleFavorite,
                 contentPadding = PaddingValues.Zero,
@@ -184,8 +192,8 @@ fun ArtworkSummaryScrollViewPreview() {
             id = index,
             title = "String",
             author =  "String",
-            imageId = "String",
-            link = "String",
+            imageLink = "String",
+            artworkLink = "String",
             isFavorite = false
         )
     }

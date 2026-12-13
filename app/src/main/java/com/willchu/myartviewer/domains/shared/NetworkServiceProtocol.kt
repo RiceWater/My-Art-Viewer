@@ -11,11 +11,9 @@ import kotlinx.coroutines.withContext
 
 interface NetworkServiceProtocol {
     suspend fun fetchArtworkSummaries(page: Int): ArtworkSummaryListResponse
-    fun getImageUrl(imageId: String): String
 }
 
 class NetworkService(val client: HttpClient): NetworkServiceProtocol {
-    val BASE_URL = "api.artic.edu/api/v1"
 
     override suspend fun fetchArtworkSummaries(page: Int): ArtworkSummaryListResponse {
         return withContext(Dispatchers.IO) {
@@ -24,8 +22,5 @@ class NetworkService(val client: HttpClient): NetworkServiceProtocol {
             }
             return@withContext response.body<ArtworkSummaryListResponse>()
         }
-
     }
-
-    override fun getImageUrl(imageId: String) = "https://www.artic.edu/iiif/2/${imageId}/full/843,/0/default.jpg"
 }

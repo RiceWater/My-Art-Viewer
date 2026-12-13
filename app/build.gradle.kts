@@ -55,6 +55,9 @@ dependencies {
     implementation(platform(libs.kotlinx.bom))
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines)
+    implementation(platform(libs.coil.bom))
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     testImplementation(libs.junit)
     testImplementation(kotlin("test"))
