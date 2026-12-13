@@ -23,10 +23,12 @@ class NetworkRepository(
 }
 
 class MockNetworkRepository: NetworkRepositoryProtocol {
+    var counter = 0
     override suspend fun fetchArtWorkSummaries(page: Int): Flow<List<ArtworkSummary>> = flow {
         emit(List(12) { index ->
+            counter += 1
             ArtworkSummary(
-                id = index,
+                id = counter,
                 title = "String",
                 author =  "String",
                 imageId = "String",

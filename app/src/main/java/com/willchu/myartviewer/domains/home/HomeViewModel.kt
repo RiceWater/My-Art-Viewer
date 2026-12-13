@@ -28,17 +28,17 @@ class HomeViewModel(
     val artworkSummaryList: StateFlow<List<ArtworkSummary>>
             get() = _artworkSummaryList.asStateFlow()
 
-    private var page = 1
-
     init {
-        fetchArtworkSummaries(page = page)
+        fetchArtworkSummaries(page = 1)
     }
 
     fun fetchArtworkSummaries(page: Int) {
         viewModelScope.launch {
             networkRepository.fetchArtWorkSummaries(page = page)
                 .collect { list ->
-                    _artworkSummaryList.value = list
+                    _artworkSummaryList.update { current ->
+                        current.plus(list)
+                    }
                     screenState = ScreenState.COMPLETE
                 }
         }

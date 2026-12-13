@@ -39,7 +39,6 @@ class HomeViewModelTests {
     fun `when viewModel fetches artwork summaries successfully, it returns a list of artwork summaries`() =
         runTest {
             val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
-            viewModel.fetchArtworkSummaries(page = 1)
             advanceUntilIdle()
             assertEquals(12, viewModel.artworkSummaryList.value.count())
         }
@@ -48,7 +47,6 @@ class HomeViewModelTests {
     fun `when viewModel fetches artwork summaries successfully, ScreenState is set to complete`() =
         runTest {
             val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
-            viewModel.fetchArtworkSummaries(page = 1)
             advanceUntilIdle()
             assertEquals(ScreenState.COMPLETE, viewModel.screenState)
         }
@@ -57,9 +55,17 @@ class HomeViewModelTests {
     fun `when viewModel updates an artwork summary favorite, the artwork's favorite status will toggle`() =
         runTest {
             val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
-            viewModel.fetchArtworkSummaries(page = 1)
             advanceUntilIdle()
-            viewModel.toggleFavorite(id = 0)
+            viewModel.toggleFavorite(id = 1)
             assertEquals(true, viewModel.artworkSummaryList.value[0].isFavorite)
         }
+
+    @Test
+    fun `when viewModel fetches another page of artwork summaries, the list grows`() = runTest {
+        val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
+        advanceUntilIdle()
+        viewModel.fetchArtworkSummaries(page = 2)
+        advanceUntilIdle()
+        assertEquals(24, viewModel.artworkSummaryList.value.count())
+    }
 }
