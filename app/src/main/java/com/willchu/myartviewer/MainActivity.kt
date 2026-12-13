@@ -111,7 +111,10 @@ fun ArtworkSummaryScrollView(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(size = 8.dp))
                     .background(Color.Blue)
-                    .border(width = 1.dp, color = Color.Red, shape = RoundedCornerShape(size = 8.dp))
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        shape = RoundedCornerShape(size = 8.dp))
             )
         }
     }
