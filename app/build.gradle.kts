@@ -58,11 +58,14 @@ dependencies {
     implementation(platform(libs.coil.bom))
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.paging.runtime)
+    implementation(libs.paging.compose)
 
     testImplementation(libs.junit)
     testImplementation(kotlin("test"))
     testImplementation(platform(libs.kotlinx.bom))
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.paging.testing)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
