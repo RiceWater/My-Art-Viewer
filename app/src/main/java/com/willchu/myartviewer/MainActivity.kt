@@ -110,7 +110,7 @@ fun ArtworkSummaryScrollView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(size = 8.dp))
-                    .background(Color.Blue)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .border(
                         width = 1.dp,
                         color = MaterialTheme.colorScheme.outlineVariant,
@@ -123,35 +123,37 @@ fun ArtworkSummaryScrollView(
 @Composable
 fun ArtworkSummaryCardView(
     artworkSummary: ArtworkSummary,
-    modifier: Modifier = Modifier
+    isFavorite: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
 ) {
     Column(
         modifier = modifier
     ) {
         Box {
+            val iconResource = if (isFavorite) R.drawable.favorite else R.drawable.favorite_filled
             Image(
                 painter = painterResource(R.drawable.ic_launcher_background),
                 contentDescription = "",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .size(width = 300.dp, height = 300.dp)
+                    .size(width = 250.dp, height = 250.dp)
             )
             Button(
-                onClick = {
-                    print("Button Pressed")
-                },
+                onClick = onClick,
                 contentPadding = PaddingValues.Zero,
                 shape = CircleShape,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
+                    .size(40.dp)
                     .windowInsetsPadding(
                         insets = WindowInsets(right = 8.dp, top = 8.dp)
                     )
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_launcher_foreground),
+                    painter = painterResource(iconResource),
                     contentDescription = "",
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
