@@ -31,7 +31,7 @@ class HomeViewModelTests {
 
     @Test
     fun `when viewmodel is created, ScreenState is first set to loading`() {
-        val viewModel = HomeViewModel()
+        val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
         assertEquals(ScreenState.LOADING, viewModel.screenState)
     }
 
@@ -51,5 +51,15 @@ class HomeViewModelTests {
             viewModel.fetchArtworkSummaries(page = 1)
             advanceUntilIdle()
             assertEquals(ScreenState.COMPLETE, viewModel.screenState)
+        }
+
+    @Test
+    fun `when viewModel updates an artwork summary favorite, the artwork's favorite status will toggle`() =
+        runTest {
+            val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
+            viewModel.fetchArtworkSummaries(page = 1)
+            advanceUntilIdle()
+            viewModel.toggleFavorite(id = 0)
+            assertEquals(true, viewModel.artworkSummaryList.value[0].isFavorite)
         }
 }

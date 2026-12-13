@@ -25,11 +25,14 @@ class NetworkRepository(
 class MockNetworkRepository: NetworkRepositoryProtocol {
     override suspend fun fetchArtWorkSummaries(page: Int): Flow<List<ArtworkSummary>> = flow {
         emit(List(12) { index ->
-            ArtworkSummary(id = index,
-            title = "String",
-            author =  "String",
-            imageId = "String",
-            link = "String")
+            ArtworkSummary(
+                id = index,
+                title = "String",
+                author =  "String",
+                imageId = "String",
+                link = "String",
+                isFavorite = false
+            )
         })
     }
 

@@ -30,5 +30,6 @@ fun ArtworkSummaryResponse.toDomain(): ArtworkSummary = ArtworkSummary(
     title = title,
     author = author,
     imageId = imageId,
-    link = link
+    link = link,
+    isFavorite = false
 )

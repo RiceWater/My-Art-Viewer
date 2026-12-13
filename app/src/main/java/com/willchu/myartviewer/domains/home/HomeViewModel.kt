@@ -9,7 +9,11 @@ import com.willchu.myartviewer.domains.shared.NetworkService
 import com.willchu.myartviewer.domains.shared.ScreenState
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.Int
 
 class HomeViewModel(
     private val networkRepository: NetworkRepositoryProtocol =
@@ -20,15 +24,28 @@ class HomeViewModel(
         )
 ): ViewModel() {
     var screenState = ScreenState.LOADING
-    var artworkSummaryList: MutableStateFlow<List<ArtworkSummary>> = MutableStateFlow(listOf())
+    private val _artworkSummaryList: MutableStateFlow<List<ArtworkSummary>> = MutableStateFlow(listOf())
+    val artworkSummaryList: StateFlow<List<ArtworkSummary>>
+            get() = _artworkSummaryList.asStateFlow()
     fun fetchArtworkSummaries(page: Int) {
         viewModelScope.launch {
             networkRepository.fetchArtWorkSummaries(page = page)
                 .collect { list ->
-                    artworkSummaryList.value = list
+                    _artworkSummaryList.value = list
                     screenState = ScreenState.COMPLETE
                 }
         }
     }
 
+    fun toggleFavorite(id: Int) {
+        _artworkSummaryList.update { current ->
+            current.map {
+                if (it.id == id) {
+                    it.copy(isFavorite = !it.isFavorite)
+                } else {
+                    it
+                }
+            }
+        }
+    }
 }

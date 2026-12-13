@@ -1,8 +1,6 @@
 package com.willchu.myartviewer
 
-import androidx.compose.ui.graphics.Color
 import android.os.Bundle
-import android.view.RoundedCorner
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -25,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,8 +38,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.willchu.myartviewer.domains.home.HomeViewModel
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
 import com.willchu.myartviewer.ui.theme.MyArtViewerTheme
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
@@ -87,14 +81,18 @@ fun HomeScreen(
             }
         )
 
-        ArtworkSummaryScrollView(artworkSummaryList = artworkSummaryList)
+        ArtworkSummaryScrollView(
+            artworkSummaryList = artworkSummaryList,
+            onToggleFavorite = viewModel::toggleFavorite
+        )
     }
 }
 
 @Composable
 fun ArtworkSummaryScrollView(
     artworkSummaryList: List<ArtworkSummary>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onToggleFavorite: (Int) -> Unit,
 ) {
     val scrollState = rememberScrollState()
     Column(
@@ -107,6 +105,7 @@ fun ArtworkSummaryScrollView(
         artworkSummaryList.forEach {
             ArtworkSummaryCardView(
                 artworkSummary = it,
+                onToggleFavorite = { onToggleFavorite(it.id) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(size = 8.dp))
@@ -123,15 +122,14 @@ fun ArtworkSummaryScrollView(
 @Composable
 fun ArtworkSummaryCardView(
     artworkSummary: ArtworkSummary,
-    isFavorite: Boolean,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
 ) {
     Column(
         modifier = modifier
     ) {
         Box {
-            val iconResource = if (isFavorite) R.drawable.favorite else R.drawable.favorite_filled
+            val iconResource = if (artworkSummary.isFavorite) R.drawable.favorite else R.drawable.favorite_filled
             Image(
                 painter = painterResource(R.drawable.ic_launcher_background),
                 contentDescription = "",
@@ -140,7 +138,7 @@ fun ArtworkSummaryCardView(
                     .size(width = 250.dp, height = 250.dp)
             )
             Button(
-                onClick = onClick,
+                onClick = onToggleFavorite,
                 contentPadding = PaddingValues.Zero,
                 shape = CircleShape,
                 modifier = Modifier
@@ -178,13 +176,19 @@ fun ArtworkSummaryCardView(
 @Composable
 fun ArtworkSummaryScrollViewPreview() {
     val artworkSummaryList = List(12) { index ->
-        ArtworkSummary(id = index,
+        ArtworkSummary(
+            id = index,
             title = "String",
             author =  "String",
             imageId = "String",
-            link = "String")
+            link = "String",
+            isFavorite = false
+        )
     }
     MyArtViewerTheme {
-        ArtworkSummaryScrollView(artworkSummaryList = artworkSummaryList)
+        ArtworkSummaryScrollView(
+            artworkSummaryList = artworkSummaryList,
+            onToggleFavorite = {}
+        )
     }
 }

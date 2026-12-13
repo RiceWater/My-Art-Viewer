@@ -6,4 +6,5 @@ data class ArtworkSummary(
     val author: String,
     val imageId: String,
     val link: String,
+    val isFavorite: Boolean
 )
