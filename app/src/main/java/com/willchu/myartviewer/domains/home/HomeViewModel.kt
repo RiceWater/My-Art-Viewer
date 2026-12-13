@@ -27,6 +27,13 @@ class HomeViewModel(
     private val _artworkSummaryList: MutableStateFlow<List<ArtworkSummary>> = MutableStateFlow(listOf())
     val artworkSummaryList: StateFlow<List<ArtworkSummary>>
             get() = _artworkSummaryList.asStateFlow()
+
+    private var page = 1
+
+    init {
+        fetchArtworkSummaries(page = page)
+    }
+
     fun fetchArtworkSummaries(page: Int) {
         viewModelScope.launch {
             networkRepository.fetchArtWorkSummaries(page = page)

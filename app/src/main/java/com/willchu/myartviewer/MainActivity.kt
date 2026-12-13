@@ -31,6 +31,7 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -51,7 +52,9 @@ class MainActivity : ComponentActivity() {
             MyArtViewerTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     HomeScreen(
-                        modifier = Modifier.padding(innerPadding)
+                        modifier = Modifier
+                            .padding(innerPadding)
+                            .background(MaterialTheme.colorScheme.surface)
                     )
                 }
             }
@@ -65,7 +68,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel()
 ) {
-    val artworkSummaryList = remember { viewModel.artworkSummaryList.value.toList() }
+    val artworkSummaryList = viewModel.artworkSummaryList.collectAsState()
     Column(modifier = modifier) {
         val searchBarState = rememberSearchBarState()
         SearchBar(
@@ -82,8 +85,11 @@ fun HomeScreen(
         )
 
         ArtworkSummaryScrollView(
-            artworkSummaryList = artworkSummaryList,
-            onToggleFavorite = viewModel::toggleFavorite
+            artworkSummaryList = artworkSummaryList.value,
+            onToggleFavorite = viewModel::toggleFavorite,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
         )
     }
 }
@@ -99,8 +105,6 @@ fun ArtworkSummaryScrollView(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier
             .verticalScroll(state = scrollState)
-            .fillMaxWidth()
-            .padding(16.dp)
     ) {
         artworkSummaryList.forEach {
             ArtworkSummaryCardView(
@@ -129,7 +133,7 @@ fun ArtworkSummaryCardView(
         modifier = modifier
     ) {
         Box {
-            val iconResource = if (artworkSummary.isFavorite) R.drawable.favorite else R.drawable.favorite_filled
+            val iconResource = if (!artworkSummary.isFavorite) R.drawable.favorite else R.drawable.favorite_filled
             Image(
                 painter = painterResource(R.drawable.ic_launcher_background),
                 contentDescription = "",
