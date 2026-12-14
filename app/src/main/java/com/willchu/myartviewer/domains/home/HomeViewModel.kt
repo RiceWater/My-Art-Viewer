@@ -2,12 +2,17 @@ package com.willchu.myartviewer.domains.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.willchu.myartviewer.domains.shared.KtorClient
 import com.willchu.myartviewer.domains.shared.NetworkRepository
 import com.willchu.myartviewer.domains.shared.NetworkRepositoryProtocol
 import com.willchu.myartviewer.domains.shared.NetworkService
 import com.willchu.myartviewer.domains.shared.ScreenState
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +32,22 @@ class HomeViewModel(
     private val _artworkSummaryList: MutableStateFlow<List<ArtworkSummary>> = MutableStateFlow(listOf())
     val artworkSummaryList: StateFlow<List<ArtworkSummary>>
             get() = _artworkSummaryList.asStateFlow()
+
+    val artworkSummaryPagingData: Flow<PagingData<ArtworkSummary>> = Pager(
+        config = PagingConfig(
+            initialLoadSize = 36,
+            pageSize = 12,
+            prefetchDistance = 12,
+            enablePlaceholders = true
+        ),
+        initialKey = 1,
+        pagingSourceFactory = {
+            ArtworkSummaryPagingSource(
+                networkService = NetworkService(client = KtorClient.getClient()),
+                query = ""
+            )
+        }
+    ).flow.cachedIn(viewModelScope)
 
     init {
         fetchArtworkSummaries(page = 1)
