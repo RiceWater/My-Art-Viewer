@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -42,7 +45,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.paging.Pager
+import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.flow.Flow
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,7 +93,7 @@ fun HomeScreen(
         )
 
         ArtworkSummaryScrollView(
-            artworkSummaryList = artworkSummaryList.value,
+            artworkSummaryList = viewModel.artworkSummaryPagingData,
             onToggleFavorite = viewModel::toggleFavorite,
             modifier = Modifier
                 .fillMaxWidth()
@@ -96,30 +104,36 @@ fun HomeScreen(
 
 @Composable
 fun ArtworkSummaryScrollView(
-    artworkSummaryList: List<ArtworkSummary>,
+    artworkSummaryList: Flow<PagingData<ArtworkSummary>>,
     modifier: Modifier = Modifier,
     onToggleFavorite: (Int) -> Unit,
 ) {
-    val scrollState = rememberScrollState()
-    Column(
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = modifier
-            .verticalScroll(state = scrollState)
-    ) {
-        artworkSummaryList.forEach {
-            ArtworkSummaryCardView(
-                artworkSummary = it,
-                onToggleFavorite = { onToggleFavorite(it.id) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(size = 8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                        shape = RoundedCornerShape(size = 8.dp))
-            )
-        }
+    val artworkSummaryPagingItems = artworkSummaryList.collectAsLazyPagingItems()
+    LazyColumn {
+        items(
+            count = artworkSummaryPagingItems.itemCount,
+            key = artworkSummaryPagingItems.itemKey { it.id },
+            itemContent = { index ->
+                val artworkSummary = artworkSummaryPagingItems[index]
+                if (artworkSummary != null) {
+                    ArtworkSummaryCardView(
+                        artworkSummary = artworkSummary,
+                        onToggleFavorite = { onToggleFavorite(artworkSummary.id) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(size = 8.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                            .border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                                shape = RoundedCornerShape(size = 8.dp)
+                            )
+                    )
+                } else {
+                    Text("Placeholder")
+                }
+            }
+        )
     }
 }
 
@@ -142,13 +156,6 @@ fun ArtworkSummaryCardView(
                     .fillMaxWidth()
                     .size(width = 250.dp, height = 250.dp)
             )
-//            Image(
-//                painter = painterResource(R.drawable.ic_launcher_background),
-//                contentDescription = "",
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//                    .size(width = 250.dp, height = 250.dp)
-//            )
             Button(
                 onClick = onToggleFavorite,
                 contentPadding = PaddingValues.Zero,
@@ -197,10 +204,10 @@ fun ArtworkSummaryScrollViewPreview() {
             isFavorite = false
         )
     }
-    MyArtViewerTheme {
-        ArtworkSummaryScrollView(
-            artworkSummaryList = artworkSummaryList,
-            onToggleFavorite = {}
-        )
-    }
+//    MyArtViewerTheme {
+//        ArtworkSummaryScrollView(
+//            artworkSummaryList = artworkSummaryList,
+//            onToggleFavorite = {}
+//        )
+//    }
 }

@@ -18,7 +18,7 @@ class ArtworkSummaryPagingSource(
             return LoadResult.Page(
                 data = result.data.map { it.toDomain() },
                 nextKey = page + 1,
-                prevKey = if (page - 1 < 1) 1 else page - 1
+                prevKey = if (page - 1 < 1) null else page - 1 // TODO crashes when scrolling
             )
         } catch (e: Exception) {
             return LoadResult.Error(throwable = e)
