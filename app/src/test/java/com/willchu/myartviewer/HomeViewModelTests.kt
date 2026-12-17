@@ -52,12 +52,13 @@ class HomeViewModelTests {
         }
 
     @Test
-    fun `when viewModel updates an artwork summary favorite, the artwork's favorite status will toggle`() =
+    fun `when viewModel favorites an artwork summary, the viewmodel's favoriteArtworkSummaryList have it`() =
         runTest {
-            val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
+            val mockNetworkRepository = MockNetworkRepository()
+            val viewModel = HomeViewModel(networkRepository = mockNetworkRepository)
             advanceUntilIdle()
-            viewModel.toggleFavorite(id = 1)
-            assertEquals(true, viewModel.artworkSummaryList.value[0].isFavorite)
+            viewModel.toggleFavorite(summary = mockNetworkRepository.sampleSummaries[0])
+            assertEquals(1, viewModel.favoriteArtworkSummaryList.value.count())
         }
 
     @Test

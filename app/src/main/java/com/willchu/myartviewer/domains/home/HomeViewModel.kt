@@ -63,8 +63,8 @@ class HomeViewModel(
 
 
     val artworkSummaryPagingData: Flow<PagingData<ArtworkSummary>> = combine(artworkSummaryPagerFlow, _favoriteArtworkSummaryList)
-    { summaries, favs ->
-        val favIds = favs.map { it.id }.toSet()
+    { summaries, favorites ->
+        val favIds = favorites.map { it.id }.toSet()
         summaries.map { it.copy(isFavorite = it.id in favIds) }
     }
 
