@@ -106,7 +106,7 @@ fun HomeScreen(
 fun ArtworkSummaryScrollView(
     artworkSummaryList: Flow<PagingData<ArtworkSummary>>,
     modifier: Modifier = Modifier,
-    onToggleFavorite: (Int) -> Unit,
+    onToggleFavorite: (ArtworkSummary) -> Unit,
 ) {
     val artworkSummaryPagingItems = artworkSummaryList.collectAsLazyPagingItems()
     LazyColumn {
@@ -118,7 +118,7 @@ fun ArtworkSummaryScrollView(
                 if (artworkSummary != null) {
                     ArtworkSummaryCardView(
                         artworkSummary = artworkSummary,
-                        onToggleFavorite = { onToggleFavorite(artworkSummary.id) },
+                        onToggleFavorite = { onToggleFavorite(artworkSummary) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(size = 8.dp))
