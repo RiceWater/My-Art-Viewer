@@ -1,6 +1,7 @@
 package com.willchu.myartviewer.domains.shared
 
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummaryListResponse
+import com.willchu.myartviewer.domains.shared.models.ArtworkSummaryResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.*
