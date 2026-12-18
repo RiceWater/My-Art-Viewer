@@ -18,14 +18,13 @@ class ArtworkSummaryPagingSource(
             return LoadResult.Page(
                 data = result.data.map { it.toDomain() },
                 nextKey = page + 1,
-                prevKey = if (page - 1 < 1) null else page - 1 // TODO crashes when scrolling
+                prevKey = if (page - 1 < 1) null else page - 1
             )
         } catch (e: Exception) {
             return LoadResult.Error(throwable = e)
         }
     }
 
-    // TODO: continue understanding after
     override fun getRefreshKey(state: PagingState<Int, ArtworkSummary>): Int? {
         return state.anchorPosition?.let { anchorPosition ->
             val anchorPage = state.closestPageToPosition(anchorPosition)
