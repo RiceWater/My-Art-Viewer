@@ -10,17 +10,19 @@ import com.willchu.myartviewer.domains.shared.models.ArtworkSummaryListResponse
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummaryResponse
 import com.willchu.myartviewer.domains.shared.models.toDomain
 import kotlinx.coroutines.test.runTest
+import okio.IOException
 import org.junit.Test
-import kotlin.math.exp
 import kotlin.test.assertIs
 import kotlin.test.assertEquals
 
 class MockNetworkService(
-    val pageLimit: Int? = null
+    val pageLimit: Int? = null,
+    val error: IOException? = null
 ): NetworkServiceProtocol {
     override suspend fun fetchArtworkSummaries(page: Int): ArtworkSummaryListResponse {
-        val currentItems = 12 * (page - 1)
+        error?.let{ throw it }
 
+        val currentItems = 12 * (page - 1)
         return if (pageLimit != null && page > pageLimit) {
             ArtworkSummaryListResponse(data = listOf())
         } else {
@@ -100,9 +102,22 @@ class ArtworkSummaryPagingSourceTests {
         val expectedList = mockNetworkService.fetchArtworkSummaries(page = 3)
             .data
             .map { it.toDomain() }
-        print(expectedList.count())
+
         assertEquals(expected = expectedList, actual = result.data)
         assertEquals(expected = null, actual = result.nextKey)
         assertEquals(expected = 2, actual = result.prevKey)
+    }
+
+    @Test
+    fun `when fetching and an error occurred, the pagingSource will return error`() = runTest {
+        val expectedException = IOException("No Internet")
+        val pagingSource = ArtworkSummaryPagingSource(networkService = MockNetworkService(error = expectedException), query = "")
+        val pager = TestPager(
+            config = PagingConfig(pageSize = 12),
+            pagingSource = pagingSource
+        )
+
+        val pagerResult = pager.refresh() as LoadResult.Error
+        assertEquals(expectedException, pagerResult.throwable)
     }
 }
