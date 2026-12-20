@@ -1,7 +1,7 @@
 package com.willchu.myartviewer
 
 import androidx.paging.PagingConfig
-import androidx.paging.PagingSource
+import androidx.paging.PagingSource.LoadResult
 import androidx.paging.testing.TestPager
 import com.willchu.myartviewer.domains.home.ArtworkSummaryPagingSource
 import com.willchu.myartviewer.domains.shared.NetworkServiceProtocol
@@ -11,23 +11,31 @@ import com.willchu.myartviewer.domains.shared.models.ArtworkSummaryResponse
 import com.willchu.myartviewer.domains.shared.models.toDomain
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-import kotlin.test.assertEquals
+import kotlin.math.exp
 import kotlin.test.assertIs
+import kotlin.test.assertEquals
 
-class MockNetworkService: NetworkServiceProtocol {
+class MockNetworkService(
+    val pageLimit: Int? = null
+): NetworkServiceProtocol {
     override suspend fun fetchArtworkSummaries(page: Int): ArtworkSummaryListResponse {
         val currentItems = 12 * (page - 1)
-        return ArtworkSummaryListResponse(
-            data = List(12) { index ->
-                ArtworkSummaryResponse(
-                    id = index + 1 + currentItems,
-                    title = "String",
-                    author =  "String",
-                    imageId = "String",
-                    link = "String",
-                )
-            }
-        )
+
+        return if (pageLimit != null && page > pageLimit) {
+            ArtworkSummaryListResponse(data = listOf())
+        } else {
+            ArtworkSummaryListResponse(
+                data = List(12) { index ->
+                    ArtworkSummaryResponse(
+                        id = index + 1 + currentItems,
+                        title = "String",
+                        author =  "String",
+                        imageId = "String",
+                        link = "String",
+                    )
+                }
+            )
+        }
     }
 }
 
@@ -40,11 +48,61 @@ class ArtworkSummaryPagingSourceTests {
             config = PagingConfig(pageSize = 12),
             pagingSource = pagingSource
         )
-        val result = assertIs<PagingSource.LoadResult.Page<Int, ArtworkSummary>>(pager.refresh())
+        val result = assertIs<LoadResult.Page<Int, ArtworkSummary>>(pager.refresh())
         val expectedResultData = mockNetworkService.fetchArtworkSummaries(page = 1)
             .data.map { it.toDomain() }
         assertEquals(expectedResultData, result.data)
         assertEquals(null, result.prevKey)
         assertEquals(2, result.nextKey)
+    }
+
+    @Test
+    fun `when fetching multiple lists of artwork summaries, it will be successful`() = runTest {
+        val expectedMockNetworkService = MockNetworkService()
+        val pagingSource = ArtworkSummaryPagingSource(networkService = MockNetworkService(), query = "")
+        val pager = TestPager(
+            config = PagingConfig(pageSize = 12),
+            pagingSource = pagingSource
+        )
+
+        for (page in 1..3) {
+            val fetchResult = if (page == 1) {
+                pager.refresh() as LoadResult.Page
+            } else {
+                pager.append() as LoadResult.Page
+            }
+            val fetchExpectedList = expectedMockNetworkService.fetchArtworkSummaries(page = page)
+                .data
+                .map { it.toDomain() }
+            val expectedPrevKey = if (page == 1) null else page - 1
+
+            assertEquals(expected = page + 1, actual = fetchResult.nextKey)
+            assertEquals(expected = expectedPrevKey, actual = fetchResult.prevKey)
+            assertEquals(expected = fetchExpectedList, actual = fetchResult.data)
+        }
+    }
+
+    @Test
+    fun `when reaching end of fetchable list, the last fetch will return an empty list with proper keys`() = runTest{
+        val mockNetworkService = MockNetworkService(pageLimit = 2)
+        val pagingSource = ArtworkSummaryPagingSource(networkService = mockNetworkService, query = "")
+        val pager = TestPager(
+            config = PagingConfig(pageSize = 12),
+            pagingSource = pagingSource
+        )
+
+        val result = with(pager) {
+            refresh()
+            append()
+            append()
+        } as LoadResult.Page
+
+        val expectedList = mockNetworkService.fetchArtworkSummaries(page = 3)
+            .data
+            .map { it.toDomain() }
+        print(expectedList.count())
+        assertEquals(expected = expectedList, actual = result.data)
+        assertEquals(expected = null, actual = result.nextKey)
+        assertEquals(expected = 2, actual = result.prevKey)
     }
 }

@@ -15,9 +15,10 @@ class ArtworkSummaryPagingSource(
         try {
             val page = params.key ?: 1
             val result = networkService.fetchArtworkSummaries(page = page)
+            val artworkSummaryList = result.data.map { it.toDomain() }
             return LoadResult.Page(
-                data = result.data.map { it.toDomain() },
-                nextKey = page + 1,
+                data = artworkSummaryList,
+                nextKey = if (artworkSummaryList.isEmpty()) null else page + 1,
                 prevKey = if (page - 1 < 1) null else page - 1
             )
         } catch (e: Exception) {
