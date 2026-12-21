@@ -17,10 +17,14 @@ import kotlin.test.assertEquals
 
 class MockNetworkService(
     val pageLimit: Int? = null,
-    val error: IOException? = null
+    val error: Pair<Int, IOException>? = null
 ): NetworkServiceProtocol {
     override suspend fun fetchArtworkSummaries(page: Int): ArtworkSummaryListResponse {
-        error?.let{ throw it }
+        error?.let{
+            if (it.first == page) {
+                throw it.second
+            }
+        }
 
         val currentItems = 12 * (page - 1)
         return if (pageLimit != null && page > pageLimit) {
@@ -109,15 +113,30 @@ class ArtworkSummaryPagingSourceTests {
     }
 
     @Test
-    fun `when fetching and an error occurred, the pagingSource will return error`() = runTest {
+    fun `when fetching and an error occurs, the pagingSource will return error`() = runTest {
         val expectedException = IOException("No Internet")
-        val pagingSource = ArtworkSummaryPagingSource(networkService = MockNetworkService(error = expectedException), query = "")
+        val pagingSource = ArtworkSummaryPagingSource(networkService = MockNetworkService(error = Pair(1, expectedException)), query = "")
         val pager = TestPager(
             config = PagingConfig(pageSize = 12),
             pagingSource = pagingSource
         )
 
         val pagerResult = pager.refresh() as LoadResult.Error
+        assertEquals(expectedException, pagerResult.throwable)
+    }
+
+    @Test
+    fun `when appended and an error occurs, the pagingSource will return error`() = runTest {
+        val expectedException = IOException("No Internet")
+        val pagingSource = ArtworkSummaryPagingSource(networkService = MockNetworkService(error = Pair(2, expectedException)), query = "")
+        val pager = TestPager(
+            config = PagingConfig(pageSize = 12),
+            pagingSource = pagingSource
+        )
+
+        pager.refresh()
+
+        val pagerResult = pager.append() as LoadResult.Error
         assertEquals(expectedException, pagerResult.throwable)
     }
 
