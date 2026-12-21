@@ -120,4 +120,32 @@ class ArtworkSummaryPagingSourceTests {
         val pagerResult = pager.refresh() as LoadResult.Error
         assertEquals(expectedException, pagerResult.throwable)
     }
+
+    @Test
+    fun `when getting the refreshKey from a pager with more than 1 paged data, the expected key will return`() = runTest {
+        val pagingSource = ArtworkSummaryPagingSource(networkService = MockNetworkService(), query = "")
+        val pager = TestPager(
+            pagingSource = pagingSource,
+            config = PagingConfig(pageSize = 12)
+        )
+        pager.refresh()
+        pager.append()
+        val actualPagingState = pager.getPagingState(anchorPosition = 18)
+        val actualKey = pagingSource.getRefreshKey(actualPagingState)
+        assertEquals(2, actualKey)
+    }
+
+    @Test
+    fun `when getting the refreshKey from a pager with 1 paged data, the expected key will return`() = runTest {
+        val pagingSource = ArtworkSummaryPagingSource(networkService = MockNetworkService(), query = "")
+        val pager = TestPager(
+            pagingSource = pagingSource,
+            config = PagingConfig(pageSize = 12)
+        )
+        pager.refresh()
+
+        val actualPagingState = pager.getPagingState(anchorPosition = 11)
+        val actualKey = pagingSource.getRefreshKey(actualPagingState)
+        assertEquals(1, actualKey)
+    }
 }
