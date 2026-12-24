@@ -39,7 +39,6 @@ import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
 import com.willchu.myartviewer.ui.theme.MyArtViewerTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
@@ -98,7 +97,15 @@ fun HomeScreen(
                             onSearch = { },
                             expanded = false,
                             onExpandedChange = {  },
-                            placeholder = { }
+                            placeholder = {
+                                Text("Search artworks or artists")
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.search),
+                                    contentDescription = "search"
+                                )
+                            }
                         )
                     },
                     modifier = Modifier.fillMaxWidth()
