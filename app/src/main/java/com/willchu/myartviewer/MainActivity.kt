@@ -12,18 +12,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,8 +31,6 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,12 +41,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.paging.Pager
-import androidx.paging.PagingData
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
-import kotlinx.coroutines.flow.Flow
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,40 +71,56 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel()
 ) {
-    val artworkSummaryList = viewModel.artworkSummaryList.collectAsState()
+    val artworkSummaryPagingItems = viewModel.artworkSummaryPagingData.collectAsLazyPagingItems()
     Column(modifier = modifier) {
-        val searchBarState = rememberSearchBarState()
-        SearchBar(
-            state = searchBarState,
-            inputField = {
-                SearchBarDefaults.InputField(
-                    query = "",
-                    onQueryChange = { },
-                    onSearch = { },
-                    expanded = false,
-                    onExpandedChange = {  }
+
+        when (artworkSummaryPagingItems.loadState.refresh) {
+            LoadState.Loading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+            else -> {
+                val searchBarState = rememberSearchBarState()
+                SearchBar(
+                    state = searchBarState,
+                    inputField = {
+                        SearchBarDefaults.InputField(
+                            query = "",
+                            onQueryChange = { },
+                            onSearch = { },
+                            expanded = false,
+                            onExpandedChange = {  }
+                        )
+                    }
+                )
+
+                ArtworkSummaryScrollView(
+                    artworkSummaryPagingItems = artworkSummaryPagingItems,
+                    onToggleFavorite = viewModel::toggleFavorite,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+
                 )
             }
-        )
-
-        ArtworkSummaryScrollView(
-            artworkSummaryList = viewModel.artworkSummaryPagingData,
-            onToggleFavorite = viewModel::toggleFavorite,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        )
+        }
     }
 }
 
 @Composable
 fun ArtworkSummaryScrollView(
-    artworkSummaryList: Flow<PagingData<ArtworkSummary>>,
+    artworkSummaryPagingItems: LazyPagingItems<ArtworkSummary>,
     modifier: Modifier = Modifier,
     onToggleFavorite: (ArtworkSummary) -> Unit,
 ) {
-    val artworkSummaryPagingItems = artworkSummaryList.collectAsLazyPagingItems()
-    LazyColumn {
+    LazyColumn(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         items(
             count = artworkSummaryPagingItems.itemCount,
             key = artworkSummaryPagingItems.itemKey { it.id },

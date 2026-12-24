@@ -37,11 +37,6 @@ class HomeViewModel(
         )
 ): ViewModel() {
     var screenState = ScreenState.LOADING
-    private val _artworkSummaryList: MutableStateFlow<List<ArtworkSummary>> =
-        MutableStateFlow(listOf())
-    val artworkSummaryList: StateFlow<List<ArtworkSummary>>
-        get() = _artworkSummaryList.asStateFlow()
-
     private val artworkSummaryPagerFlow: Flow<PagingData<ArtworkSummary>> = Pager(
         config = PagingConfig(
             initialLoadSize = 36,
@@ -56,32 +51,15 @@ class HomeViewModel(
             )
         }
     ).flow.cachedIn(viewModelScope)
-
     private val _favoriteArtworkSummaryList = MutableStateFlow<List<ArtworkSummary>>(value = listOf())
     val favoriteArtworkSummaryList: StateFlow<List<ArtworkSummary>>
         get() = _favoriteArtworkSummaryList.asStateFlow()
-
-
     val artworkSummaryPagingData: Flow<PagingData<ArtworkSummary>> = combine(artworkSummaryPagerFlow, _favoriteArtworkSummaryList)
     { summaries, favorites ->
+        Log.i("ASD", "ASDASD")
+        screenState = ScreenState.COMPLETE
         val favIds = favorites.map { it.id }.toSet()
         summaries.map { it.copy(isFavorite = it.id in favIds) }
-    }
-
-    init {
-        fetchArtworkSummaries(page = 1)
-    }
-
-    fun fetchArtworkSummaries(page: Int) {
-        viewModelScope.launch {
-            networkRepository.fetchArtWorkSummaries(page = page)
-                .collect { list ->
-                    _artworkSummaryList.update { current ->
-                        current.plus(list)
-                    }
-                    screenState = ScreenState.COMPLETE
-                }
-        }
     }
 
     fun toggleFavorite(summary: ArtworkSummary) {
