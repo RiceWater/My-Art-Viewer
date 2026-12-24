@@ -39,6 +39,7 @@ import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
 import com.willchu.myartviewer.ui.theme.MyArtViewerTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
@@ -58,6 +59,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .padding(innerPadding)
                             .background(MaterialTheme.colorScheme.surface)
+                            .padding(16.dp)
                     )
                 }
             }
@@ -72,8 +74,10 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel()
 ) {
     val artworkSummaryPagingItems = viewModel.artworkSummaryPagingData.collectAsLazyPagingItems()
-    Column(modifier = modifier) {
-
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         when (artworkSummaryPagingItems.loadState.refresh) {
             LoadState.Loading -> {
                 Box(
@@ -93,9 +97,11 @@ fun HomeScreen(
                             onQueryChange = { },
                             onSearch = { },
                             expanded = false,
-                            onExpandedChange = {  }
+                            onExpandedChange = {  },
+                            placeholder = { }
                         )
-                    }
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 ArtworkSummaryScrollView(
@@ -103,8 +109,6 @@ fun HomeScreen(
                     onToggleFavorite = viewModel::toggleFavorite,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
-
                 )
             }
         }
