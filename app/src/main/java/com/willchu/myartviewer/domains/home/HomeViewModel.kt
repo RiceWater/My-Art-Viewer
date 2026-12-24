@@ -1,6 +1,7 @@
 package com.willchu.myartviewer.domains.home
 
 import android.util.Log
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -36,7 +37,9 @@ class HomeViewModel(
             )
         )
 ): ViewModel() {
-    var screenState = ScreenState.LOADING
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String>
+        get() = _query.asStateFlow()
     private val artworkSummaryPagerFlow: Flow<PagingData<ArtworkSummary>> = Pager(
         config = PagingConfig(
             initialLoadSize = 36,
@@ -56,8 +59,6 @@ class HomeViewModel(
         get() = _favoriteArtworkSummaryList.asStateFlow()
     val artworkSummaryPagingData: Flow<PagingData<ArtworkSummary>> = combine(artworkSummaryPagerFlow, _favoriteArtworkSummaryList)
     { summaries, favorites ->
-        Log.i("ASD", "ASDASD")
-        screenState = ScreenState.COMPLETE
         val favIds = favorites.map { it.id }.toSet()
         summaries.map { it.copy(isFavorite = it.id in favIds) }
     }
@@ -70,5 +71,9 @@ class HomeViewModel(
                 current + summary.copy(isFavorite = true)
             }
         }
+    }
+
+    fun updateQuery(query: String) {
+        _query.value = query
     }
 }

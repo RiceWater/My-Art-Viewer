@@ -21,7 +21,6 @@ import org.junit.Before
 
 class MockNetworkRepository: NetworkRepositoryProtocol {
     var sampleSummaries = List(12) { index ->
-
         ArtworkSummary(
             id = index + 1,
             title = "String",
@@ -51,20 +50,6 @@ class HomeViewModelTests {
     }
 
     @Test
-    fun `when viewmodel is created, ScreenState is first set to loading`() {
-        val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
-        assertEquals(ScreenState.LOADING, viewModel.screenState)
-    }
-
-    @Test
-    fun `when viewModel fetches artwork summaries successfully, ScreenState is set to complete`() =
-        runTest {
-            val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
-            advanceUntilIdle()
-            assertEquals(ScreenState.COMPLETE, viewModel.screenState)
-        }
-
-    @Test
     fun `when viewModel favorites an artwork summary, the it's favoriteArtworkSummaryList have it`() =
         runTest {
             val mockNetworkRepository = MockNetworkRepository()
@@ -73,4 +58,12 @@ class HomeViewModelTests {
             viewModel.toggleFavorite(summary = mockNetworkRepository.sampleSummaries[0])
             assertEquals(1, viewModel.favoriteArtworkSummaryList.value.count())
         }
+
+    @Test
+    fun `when viewModel receives query, it will update its query field`() {
+        val viewModel = HomeViewModel(networkRepository = MockNetworkRepository())
+        val query = "Mona Lisa"
+        viewModel.updateQuery(query = query)
+        assertEquals(query, viewModel.query.value)
+    }
 }

@@ -31,6 +31,9 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -88,12 +91,13 @@ fun HomeScreen(
             }
             else -> {
                 val searchBarState = rememberSearchBarState()
+                val query by viewModel.query.collectAsState()
                 SearchBar(
                     state = searchBarState,
                     inputField = {
                         SearchBarDefaults.InputField(
-                            query = "",
-                            onQueryChange = { },
+                            query = query,
+                            onQueryChange = { viewModel.updateQuery(it) },
                             onSearch = { },
                             expanded = false,
                             onExpandedChange = {  },
