@@ -1,7 +1,6 @@
 package com.willchu.myartviewer
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -33,22 +32,21 @@ import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.willchu.myartviewer.domains.home.HomeViewModel
-import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
-import com.willchu.myartviewer.ui.theme.MyArtViewerTheme
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
+import com.willchu.myartviewer.domains.home.HomeViewModel
+import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
+import com.willchu.myartviewer.ui.theme.MyArtViewerTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,6 +87,7 @@ fun HomeScreen(
                     CircularProgressIndicator()
                 }
             }
+
             else -> {
                 val searchBarState = rememberSearchBarState()
                 val query by viewModel.query.collectAsState()
@@ -100,7 +99,7 @@ fun HomeScreen(
                             onQueryChange = { viewModel.updateQuery(it) },
                             onSearch = { },
                             expanded = false,
-                            onExpandedChange = {  },
+                            onExpandedChange = { },
                             placeholder = {
                                 Text("Search artworks or artists")
                             },
@@ -173,7 +172,8 @@ fun ArtworkSummaryCardView(
         modifier = modifier
     ) {
         Box {
-            val iconResource = if (!artworkSummary.isFavorite) R.drawable.favorite else R.drawable.favorite_filled
+            val iconResource =
+                if (!artworkSummary.isFavorite) R.drawable.favorite else R.drawable.favorite_filled
             AsyncImage(
                 model = artworkSummary.imageLink,
                 contentDescription = null,
@@ -223,7 +223,7 @@ fun ArtworkSummaryScrollViewPreview() {
         ArtworkSummary(
             id = index,
             title = "String",
-            author =  "String",
+            author = "String",
             imageLink = "String",
             artworkLink = "String",
             isFavorite = false
