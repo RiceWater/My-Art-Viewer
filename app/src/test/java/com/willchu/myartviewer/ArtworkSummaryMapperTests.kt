@@ -30,4 +30,27 @@ class ArtworkSummaryMapperTests {
 
         assertEquals(expected = expected, actual = actual)
     }
+
+    @Test
+    fun `when mapping an ArtworkSummaryDTO with null, it will successfully turn into an ArtworkSummary class`() {
+        val input = ArtworkSummaryResponse(
+            id = 1,
+            title = "My Symmary",
+            author = null,
+            imageId = null,
+            link = "https://www.smth.co/api/1"
+        )
+        val expected = ArtworkSummary(
+            id = 1,
+            title = "My Symmary",
+            author = "Unknown",
+            imageLink = null,
+            artworkLink = "https://www.smth.co/api/1",
+            isFavorite = false
+        )
+
+        val actual = input.toDomain()
+
+        assertEquals(expected = expected, actual = actual)
+    }
 }

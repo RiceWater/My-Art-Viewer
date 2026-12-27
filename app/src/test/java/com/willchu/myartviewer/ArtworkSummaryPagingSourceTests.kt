@@ -49,7 +49,12 @@ class MockNetworkService(
                 ArtworkSummaryListResponse(
                     data = list
                         .filter {
-                            it.title.contains(query) || it.author.contains(query)
+                            val isInTitle = it.title.contains(query)
+                            if (it.author != null) {
+                                isInTitle || it.author.contains(query)
+                            } else {
+                                isInTitle
+                            }
                         }
                 )
             }

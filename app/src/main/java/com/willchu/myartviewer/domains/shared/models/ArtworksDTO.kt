@@ -18,9 +18,9 @@ data class ArtworkSummaryResponse(
     val id: Int,
     val title: String,
     @SerialName("artist_display")
-    val author: String,
+    val author: String?,
     @SerialName("image_id")
-    val imageId: String,
+    val imageId: String?,
     @SerialName("api_link")
     val link: String,
 )
@@ -28,8 +28,8 @@ data class ArtworkSummaryResponse(
 fun ArtworkSummaryResponse.toDomain(): ArtworkSummary = ArtworkSummary(
     id = id,
     title = title,
-    author = author,
-    imageLink = "https://www.artic.edu/iiif/2/${imageId}/full/843,/0/default.jpg",
+    author = author ?: "Unknown",
+    imageLink = if (imageId == null) null else "https://www.artic.edu/iiif/2/$imageId/full/843,/0/default.jpg",
     artworkLink = link,
     isFavorite = false
 )
