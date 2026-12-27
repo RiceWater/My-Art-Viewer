@@ -14,7 +14,7 @@ class ArtworkSummaryPagingSource(
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ArtworkSummary> {
         try {
             val page = params.key ?: 1
-            val result = networkService.fetchArtworkSummaries(page = page)
+            val result = networkService.fetchArtworkSummaries(page = page, query = query)
             val artworkSummaryList = result.data.map { it.toDomain() }
             return LoadResult.Page(
                 data = artworkSummaryList,

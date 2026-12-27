@@ -11,16 +11,24 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 interface NetworkServiceProtocol {
-    suspend fun fetchArtworkSummaries(page: Int): ArtworkSummaryListResponse
+    suspend fun fetchArtworkSummaries(page: Int, query: String): ArtworkSummaryListResponse
 }
 
 class NetworkService(val client: HttpClient): NetworkServiceProtocol {
 
-    override suspend fun fetchArtworkSummaries(page: Int): ArtworkSummaryListResponse {
+    override suspend fun fetchArtworkSummaries(page: Int, query: String): ArtworkSummaryListResponse {
         return withContext(Dispatchers.IO) {
-            val response: HttpResponse = client.request("artworks?page=$page&fields=id,title,artist_display,image_id,api_link") {
-                method = HttpMethod.Get
+            val fields = "fields=id,title,artist_display,image_id,api_link"
+            val response: HttpResponse = if (query == "") {
+                client.request("artworks/search?q=$query&page=$page&$fields") {
+                    method = HttpMethod.Get
+                }
+            } else {
+                client.request("artworks?page=$page&$fields") {
+                    method = HttpMethod.Get
+                }
             }
+
             return@withContext response.body<ArtworkSummaryListResponse>()
         }
     }
