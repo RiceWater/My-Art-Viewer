@@ -12,6 +12,7 @@ import com.willchu.myartviewer.domains.shared.models.toDomain
 import kotlinx.coroutines.test.runTest
 import okio.IOException
 import org.junit.Test
+import java.time.temporal.TemporalQuery
 import kotlin.test.assertIs
 import kotlin.test.assertEquals
 
@@ -19,7 +20,7 @@ class MockNetworkService(
     val pageLimit: Int? = null,
     val error: Pair<Int, IOException>? = null
 ): NetworkServiceProtocol {
-    override suspend fun fetchArtworkSummaries(page: Int): ArtworkSummaryListResponse {
+    override suspend fun fetchArtworkSummaries(page: Int, query: String): ArtworkSummaryListResponse {
         error?.let{
             if (it.first == page) {
                 throw it.second
@@ -30,17 +31,34 @@ class MockNetworkService(
         return if (pageLimit != null && page > pageLimit) {
             ArtworkSummaryListResponse(data = listOf())
         } else {
-            ArtworkSummaryListResponse(
-                data = List(12) { index ->
+            if (query == "") {
+                ArtworkSummaryListResponse(
+                    data = List(12) { index ->
+                        val id = index + 1 + currentItems
+                        ArtworkSummaryResponse(
+                            id = id,
+                            title = "String $id",
+                            author =  "String $id",
+                            imageId = "String $id",
+                            link = "String $id",
+                        )
+                    }
+                )
+            } else {
+                val list = List(12) { index ->
+                    val id = index + 1 + currentItems
                     ArtworkSummaryResponse(
-                        id = index + 1 + currentItems,
-                        title = "String",
-                        author =  "String",
-                        imageId = "String",
-                        link = "String",
+                        id = id,
+                        title = "String $id",
+                        author =  "String $id",
+                        imageId = "String $id",
+                        link = "String $id",
                     )
+                }.filter {
+                    it.title.contains(query) || it.author.contains(query)
                 }
-            )
+                ArtworkSummaryListResponse(data = list)
+            }
         }
     }
 }
@@ -55,7 +73,7 @@ class ArtworkSummaryPagingSourceTests {
             pagingSource = pagingSource
         )
         val result = assertIs<LoadResult.Page<Int, ArtworkSummary>>(pager.refresh())
-        val expectedResultData = mockNetworkService.fetchArtworkSummaries(page = 1)
+        val expectedResultData = mockNetworkService.fetchArtworkSummaries(page = 1, query = "")
             .data.map { it.toDomain() }
         assertEquals(expectedResultData, result.data)
         assertEquals(null, result.prevKey)
@@ -77,7 +95,7 @@ class ArtworkSummaryPagingSourceTests {
             } else {
                 pager.append() as LoadResult.Page
             }
-            val fetchExpectedList = expectedMockNetworkService.fetchArtworkSummaries(page = page)
+            val fetchExpectedList = expectedMockNetworkService.fetchArtworkSummaries(page = page, query = "")
                 .data
                 .map { it.toDomain() }
             val expectedPrevKey = if (page == 1) null else page - 1
@@ -103,7 +121,7 @@ class ArtworkSummaryPagingSourceTests {
             append()
         } as LoadResult.Page
 
-        val expectedList = mockNetworkService.fetchArtworkSummaries(page = 3)
+        val expectedList = mockNetworkService.fetchArtworkSummaries(page = 3, query = "")
             .data
             .map { it.toDomain() }
 
