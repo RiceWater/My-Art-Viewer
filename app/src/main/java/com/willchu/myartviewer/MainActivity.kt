@@ -169,7 +169,6 @@ fun ArtworkSummaryCardView(
     modifier: Modifier = Modifier,
     onToggleFavorite: () -> Unit,
 ) {
-    Log.i("ASD", artworkSummary.artworkLink)
     Column(
         modifier = modifier
     ) {
