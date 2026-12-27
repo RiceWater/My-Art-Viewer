@@ -1,6 +1,5 @@
 package com.willchu.myartviewer.domains.home
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
@@ -20,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlin.time.Duration.Companion.milliseconds
@@ -34,8 +34,8 @@ class HomeViewModel(
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
     private val artworkSummaryPagerFlow: Flow<PagingData<ArtworkSummary>> = query
         .debounce(300.milliseconds)
+        .distinctUntilChanged()
         .flatMapLatest {
-            Log.i("ASD", it)
             Pager(
                 config = PagingConfig(
                     initialLoadSize = 36,
@@ -73,6 +73,6 @@ class HomeViewModel(
     }
 
     fun updateQuery(query: String) {
-        _query.value = query
+        _query.value = query.trim()
     }
 }

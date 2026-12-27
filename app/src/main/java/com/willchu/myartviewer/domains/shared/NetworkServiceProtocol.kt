@@ -21,7 +21,7 @@ class NetworkService(val client: HttpClient) : NetworkServiceProtocol {
     ): ArtworkSummaryListResponse {
         return withContext(Dispatchers.IO) {
             val fields = "fields=id,title,artist_display,image_id,api_link"
-            val response: HttpResponse = if (!query.isEmpty()) {
+            val response: HttpResponse = if (query.isNotEmpty()) {
                 client.request("artworks/search?q=$query&page=$page&$fields") {
                     method = HttpMethod.Get
                 }
