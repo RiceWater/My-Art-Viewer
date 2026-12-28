@@ -83,7 +83,7 @@ fun HomeScreen(
             viewModel.updateHasInitialFetchCompleted()
         }
     }
-    if (!hasInitialFetchCompleted && artworkSummaryPagingItems.loadState.refresh == LoadState.Loading) {
+    if (!hasInitialFetchCompleted && artworkSummaryPagingItems.loadState.refresh is LoadState.Loading) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -121,7 +121,7 @@ fun HomeScreen(
             )
 
             when (artworkSummaryPagingItems.loadState.refresh) {
-                LoadState.Loading -> {
+                is LoadState.Loading -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
@@ -178,7 +178,7 @@ fun ArtworkSummaryScrollView(
                 }
             }
         )
-        if (artworkSummaryPagingItems.loadState.append == LoadState.Loading) {
+        if (artworkSummaryPagingItems.loadState.append is LoadState.Loading) {
             item {
                 Box(
                     contentAlignment = Alignment.Center,
