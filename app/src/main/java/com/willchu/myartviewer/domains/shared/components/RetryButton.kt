@@ -1,5 +1,6 @@
 package com.willchu.myartviewer.domains.shared.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -21,7 +22,7 @@ fun RetryButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         onClick = onClick,
         modifier = modifier
     ) {
-        Row {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(
                 painterResource(R.drawable.refresh),
                 contentDescription = stringResource(R.string.retry),
