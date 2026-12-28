@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">My Art Viewer</string>
+    <string name="no_internet">No Internet</string>
+    <string name="cannot_reach_museum">Can\'t reach the museum</string>
+    <string name="check_internet_try_again">Check your internet connection and try loading the collection again.</string>
+    <string name="retry">Retry</string>
 </resources>
