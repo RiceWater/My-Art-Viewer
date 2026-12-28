@@ -42,7 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.LoadState
@@ -193,7 +192,6 @@ fun HomeScreen(
             }
         }
     }
-
 }
 
 @Composable
@@ -261,6 +259,7 @@ fun ArtworkSummaryCardView(
             AsyncImage(
                 model = artworkSummary.imageLink,
                 contentDescription = null,
+                error = painterResource(R.drawable.wall_art),
                 modifier = Modifier
                     .fillMaxWidth()
                     .size(width = 250.dp, height = 250.dp)
@@ -298,25 +297,4 @@ fun ArtworkSummaryCardView(
             )
         }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ArtworkSummaryScrollViewPreview() {
-    val artworkSummaryList = List(12) { index ->
-        ArtworkSummary(
-            id = index,
-            title = "String",
-            author = "String",
-            imageLink = "String",
-            artworkLink = "String",
-            isFavorite = false
-        )
-    }
-//    MyArtViewerTheme {
-//        ArtworkSummaryScrollView(
-//            artworkSummaryList = artworkSummaryList,
-//            onToggleFavorite = {}
-//        )
-//    }
 }
