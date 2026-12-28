@@ -30,6 +30,7 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -74,55 +75,72 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel()
 ) {
     val artworkSummaryPagingItems = viewModel.artworkSummaryPagingData.collectAsLazyPagingItems()
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        when (artworkSummaryPagingItems.loadState.refresh) {
-            LoadState.Loading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
+    val hasInitialFetchCompleted by viewModel.hasInitialFetchCompleted.collectAsState()
+
+    LaunchedEffect(artworkSummaryPagingItems.loadState.refresh) {
+        if (artworkSummaryPagingItems.loadState.refresh == LoadState.NotLoading(false)) {
+            viewModel.updateHasInitialFetchCompleted()
+        }
+    }
+    if (!hasInitialFetchCompleted && artworkSummaryPagingItems.loadState.refresh == LoadState.Loading) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+    } else {
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            val searchBarState = rememberSearchBarState()
+            val query by viewModel.query.collectAsState()
+            SearchBar(
+                state = searchBarState,
+                inputField = {
+                    SearchBarDefaults.InputField(
+                        query = query,
+                        onQueryChange = { viewModel.updateQuery(it) },
+                        onSearch = { },
+                        expanded = false,
+                        onExpandedChange = { },
+                        placeholder = {
+                            Text("Search artworks or artists")
+                        },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.search),
+                                contentDescription = "search"
+                            )
+                        }
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            when (artworkSummaryPagingItems.loadState.refresh) {
+                LoadState.Loading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 }
-            }
 
-            else -> {
-                val searchBarState = rememberSearchBarState()
-                val query by viewModel.query.collectAsState()
-                SearchBar(
-                    state = searchBarState,
-                    inputField = {
-                        SearchBarDefaults.InputField(
-                            query = query,
-                            onQueryChange = { viewModel.updateQuery(it) },
-                            onSearch = { },
-                            expanded = false,
-                            onExpandedChange = { },
-                            placeholder = {
-                                Text("Search artworks or artists")
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    painter = painterResource(R.drawable.search),
-                                    contentDescription = "search"
-                                )
-                            }
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                ArtworkSummaryScrollView(
-                    artworkSummaryPagingItems = artworkSummaryPagingItems,
-                    onToggleFavorite = viewModel::toggleFavorite,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                )
+                else -> {
+                    ArtworkSummaryScrollView(
+                        artworkSummaryPagingItems = artworkSummaryPagingItems,
+                        onToggleFavorite = viewModel::toggleFavorite,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                    )
+                }
             }
         }
     }
+
 }
 
 @Composable

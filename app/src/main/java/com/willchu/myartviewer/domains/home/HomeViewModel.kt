@@ -30,6 +30,9 @@ class HomeViewModel(
     private val _query = MutableStateFlow("")
     val query: StateFlow<String>
         get() = _query.asStateFlow()
+    private val _hasInitialFetchCompleted = MutableStateFlow(false)
+    val hasInitialFetchCompleted: StateFlow<Boolean>
+        get() = _hasInitialFetchCompleted.asStateFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
     private val artworkSummaryPagerFlow: Flow<PagingData<ArtworkSummary>> = query
@@ -74,5 +77,9 @@ class HomeViewModel(
 
     fun updateQuery(query: String) {
         _query.value = query.trim()
+    }
+
+    fun updateHasInitialFetchCompleted() {
+        _hasInitialFetchCompleted.value = true
     }
 }
