@@ -234,13 +234,40 @@ fun ArtworkSummaryScrollView(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(128.dp)
+                        .height(96.dp)
                 ) {
                     CircularProgressIndicator()
                 }
             }
+        } else if (artworkSummaryPagingItems.loadState.append is LoadState.Error) {
+            item {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(96.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            artworkSummaryPagingItems.retry()
+                        },
+                    ) {
+                        Row {
+                            Icon(
+                                painterResource(R.drawable.refresh),
+                                contentDescription = stringResource(R.string.retry),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                stringResource(R.string.retry),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    }
+                }
+            }
         }
-
     }
 }
 
