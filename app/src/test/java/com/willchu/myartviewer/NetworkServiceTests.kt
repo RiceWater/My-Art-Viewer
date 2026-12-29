@@ -14,25 +14,26 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFails
 
 class NetworkServiceTests {
+    val sampleJSONContent = """
+        {
+            data: [
+                {
+                    id: 1,
+                    title: "String",
+                    artist_display: "display" ,
+                    image_id: "image",
+                    api_link: "String"
+                }
+            ] 
+        }
+    """.trimIndent()
 
     @Test
     fun `when service fetches artwork summaries with query, it uses the search path`() =
         runTest {
             val mockEngine = MockEngine { request ->
                 respond(
-                    content = """
-                        {
-                            data: [
-                                {
-                                    id: 1,
-                                    title: "String",
-                                    artist_display: "display" ,
-                                    image_id: "image",
-                                    api_link: "String"
-                                }
-                            ] 
-                        }
-                    """.trimIndent(),
+                    content = sampleJSONContent,
                     status = HttpStatusCode.OK,
                     headers = headersOf(HttpHeaders.ContentType, "application/json")
                 )
@@ -50,19 +51,7 @@ class NetworkServiceTests {
         runTest {
             val mockEngine = MockEngine { request ->
                 respond(
-                    content = """
-                        {
-                            data: [
-                                {
-                                    id: 1,
-                                    title: "String",
-                                    artist_display: "display" ,
-                                    image_id: "image",
-                                    api_link: "String"
-                                }
-                            ] 
-                        }
-                    """.trimIndent(),
+                    content = sampleJSONContent,
                     status = HttpStatusCode.OK,
                     headers = headersOf(HttpHeaders.ContentType, "application/json")
                 )
@@ -80,19 +69,7 @@ class NetworkServiceTests {
         runTest {
             val mockEngine = MockEngine { request ->
                 respond(
-                    content = """
-                        {
-                            data: [
-                                {
-                                    id: 1,
-                                    title: "String",
-                                    artist_display: "display" ,
-                                    image_id: "image",
-                                    api_link: "String"
-                                }
-                            ] 
-                        }
-                    """.trimIndent(),
+                    content = sampleJSONContent,
                     status = HttpStatusCode.OK,
                     headers = headersOf(HttpHeaders.ContentType, "application/json")
                 )
