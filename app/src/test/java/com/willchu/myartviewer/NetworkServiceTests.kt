@@ -4,12 +4,14 @@ import com.willchu.myartviewer.domains.shared.KtorClient
 import com.willchu.myartviewer.domains.shared.NetworkService
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 
 class NetworkServiceTests {
 
@@ -100,4 +102,22 @@ class NetworkServiceTests {
             val result = networkService.fetchArtworkSummaries(page = 1, query = "")
             assertEquals(1, result.data.count())
         }
+
+    @Test
+    fun `when service fetches artwork summaries and fails, an error is thrown`() = runTest {
+        val mockEngine = MockEngine { request ->
+            respondError(
+                status = HttpStatusCode.BadGateway,
+                content = """
+                    {
+                        error: "bad gateway"
+                    }
+                """.trimIndent(),
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+
+        val networkService = NetworkService(client = KtorClient.getClient(engine = mockEngine))
+        assertFails(block = { networkService.fetchArtworkSummaries(page = 1, query = "") })
+    }
 }

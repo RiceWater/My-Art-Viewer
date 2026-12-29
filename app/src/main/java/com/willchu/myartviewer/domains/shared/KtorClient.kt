@@ -13,6 +13,7 @@ import kotlinx.serialization.json.Json
 object KtorClient {
     fun getClient(engine: HttpClientEngine = OkHttpEngine(OkHttpConfig())): HttpClient =
         HttpClient(engine = engine) {
+            expectSuccess = true
             engine {
                 pipelining = true
             }
