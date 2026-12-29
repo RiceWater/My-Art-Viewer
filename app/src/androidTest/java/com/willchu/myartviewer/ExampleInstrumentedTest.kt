@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.willchu.myartviewer.domains.home.HomeScreen
@@ -84,9 +85,26 @@ class ExampleInstrumentedTest {
             }
         }
         composableTestRule.waitUntil {
-            composableTestRule.onAllNodesWithText("Retry")
-                .fetchSemanticsNodes().isNotEmpty()
+            composableTestRule.onNodeWithText("Retry").isDisplayed()
         }
         composableTestRule.onNodeWithText("Retry").assertIsDisplayed()
+    }
+
+    @Test
+    fun when_user_types_searchbar_then_it_stores_text() {
+        val viewModel = HomeViewModel(networkService = MockNetworkService())
+        composableTestRule.setContent {
+            MyArtViewerTheme {
+                HomeScreen(viewModel = viewModel)
+            }
+        }
+        composableTestRule.waitUntil {
+            composableTestRule.onAllNodesWithContentDescription("heart icon").onFirst()
+                .isDisplayed()
+        }
+
+        composableTestRule.onNodeWithText("Search artworks or artists").performClick()
+            .performTextInput("ASD")
+        composableTestRule.onNodeWithText("ASD").assertIsDisplayed()
     }
 }
