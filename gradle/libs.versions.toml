@@ -36,6 +36,7 @@ ktor-client-core = { group = "io.ktor", name = "ktor-client-core-jvm" }
 ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp" }
 ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-content-negotiation" }
 ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json" }
+ktor-client-mock = { group = "io.ktor", name = "ktor-client-mock" }
 kotlinx-bom = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-bom", version.ref = "kotlinx-bom" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json" }
 kotlinx-coroutines = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core" }
@@ -50,4 +51,4 @@ paging-testing = { group = "androidx.paging", name = "paging-testing", version.r
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-kotlinx-serialization-json-plugin = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinx-serialization-json-plugin"}
+kotlinx-serialization-json-plugin = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlinx-serialization-json-plugin" }
