@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.IconToggleButtonColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -45,23 +48,33 @@ fun ArtworkSummaryCardView(
                     .fillMaxWidth()
                     .size(width = 250.dp, height = 250.dp)
             )
-            Button(
-                onClick = onToggleFavorite,
-                contentPadding = PaddingValues.Zero,
-                shape = CircleShape,
+            val isChecked = artworkSummary.isFavorite
+
+            IconToggleButton(
+                checked = isChecked,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .size(40.dp)
                     .windowInsetsPadding(
                         insets = WindowInsets(right = 8.dp, top = 8.dp)
+                    ),
+                onCheckedChange = { onToggleFavorite() },
+                content = {
+                    Icon(
+                        painter = painterResource(iconResource),
+                        contentDescription = stringResource(R.string.heart_icon),
+                        modifier = Modifier.size(20.dp)
                     )
-            ) {
-                Icon(
-                    painter = painterResource(iconResource),
-                    contentDescription = "",
-                    modifier = Modifier.size(20.dp)
+                },
+                colors = IconToggleButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    disabledContainerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    disabledContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
-            }
+            )
         }
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp),
