@@ -59,7 +59,7 @@ class MockNetworkService(
                 id = id,
                 title = "String",
                 author = "Author",
-                imageId = (id * 10).toString(),
+                imageId = "unique-identifier",
                 description = "Description",
                 date = "Date",
                 medium = "Medium used",
