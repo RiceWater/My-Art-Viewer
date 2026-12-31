@@ -1,4 +1,4 @@
-package com.willchu.myartviewer
+package com.willchu.myartviewer.details
 
 import com.willchu.myartviewer.domains.shared.KtorClient
 import com.willchu.myartviewer.domains.shared.NetworkService

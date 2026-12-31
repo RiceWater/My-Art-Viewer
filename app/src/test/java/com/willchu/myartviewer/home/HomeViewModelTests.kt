@@ -1,6 +1,7 @@
-package com.willchu.myartviewer
+package com.willchu.myartviewer.home
 
 import androidx.paging.testing.asSnapshot
+import com.willchu.myartviewer.MockNetworkService
 import com.willchu.myartviewer.domains.home.HomeViewModel
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummaryResponse

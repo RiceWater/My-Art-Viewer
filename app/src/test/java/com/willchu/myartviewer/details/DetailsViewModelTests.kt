@@ -1,5 +1,6 @@
-package com.willchu.myartviewer
+package com.willchu.myartviewer.details
 
+import com.willchu.myartviewer.MockNetworkRepositoryImpl
 import com.willchu.myartviewer.domains.details.DetailsViewModel
 import com.willchu.myartviewer.domains.details.ScreenState
 import com.willchu.myartviewer.domains.shared.models.Artwork
