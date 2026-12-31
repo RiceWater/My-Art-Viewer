@@ -1,6 +1,8 @@
 package com.willchu.myartviewer
 
 import com.willchu.myartviewer.domains.shared.NetworkServiceProtocol
+import com.willchu.myartviewer.domains.shared.models.ArtworkDataResponse
+import com.willchu.myartviewer.domains.shared.models.ArtworkResponse
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummaryListResponse
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummaryResponse
 import java.io.IOException
@@ -49,5 +51,25 @@ class MockNetworkService(
                 )
             }
         }
+    }
+
+    override suspend fun fetchArtwork(id: Int): ArtworkDataResponse {
+        return ArtworkDataResponse(
+            data = ArtworkResponse(
+                id = id,
+                title = "String",
+                author = "Author",
+                imageId = (id * 10).toString(),
+                description = "Description",
+                date = "Date",
+                medium = "Medium used",
+                dimensions = "Dimensions",
+                origin = "Origin",
+                department = "Department",
+                credit = "Credit",
+                isPublicDomain = id % 2 == 0
+            )
+
+        )
     }
 }
