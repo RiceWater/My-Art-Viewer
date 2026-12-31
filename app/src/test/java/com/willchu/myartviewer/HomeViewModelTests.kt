@@ -5,37 +5,16 @@ import com.willchu.myartviewer.domains.home.HomeViewModel
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummaryResponse
 import com.willchu.myartviewer.domains.shared.models.toDomain
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTests {
-
-    @Before
-    fun setup() {
-        Dispatchers.setMain(StandardTestDispatcher(TestScope().testScheduler))
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
 
     @Test
     fun `when viewModel favorites an artwork summary, the it's favoriteArtworkSummaryList have it`() =
         runTest {
             val viewModel = HomeViewModel(networkService = MockNetworkService())
-            advanceUntilIdle()
             viewModel.toggleFavorite(
                 summary = ArtworkSummary(
                     id = 1,
