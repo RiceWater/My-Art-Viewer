@@ -8,3 +8,4 @@ data class ArtworkSummary(
     val artworkLink: String,
     val isFavorite: Boolean
 )
+
