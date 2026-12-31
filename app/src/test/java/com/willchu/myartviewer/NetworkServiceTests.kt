@@ -142,6 +142,47 @@ class NetworkServiceTests {
             val result = networkService.fetchArtwork(id = 1)
             assertEquals(1, result.data.id)
         }
+
+        @Test
+        fun `when service fetches artwork for an id that does not exist, it throws an error`() =
+            runTest {
+                val engine = MockEngine { request ->
+                    respondError(
+                        status = HttpStatusCode.NotFound,
+                        content = """
+                        {
+                            status: 404,
+                            error: "Not found",
+                            detail: "The item you requested cannot be found."
+                        }
+                    """.trimIndent(),
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                val networkService = NetworkService(client = KtorClient.getClient(engine))
+                assertFails {
+                    networkService.fetchArtwork(id = 1)
+                }
+            }
+
+        @Test
+        fun `when service fetches artwork and fails, it throws an error`() = runTest {
+            val engine = MockEngine { request ->
+                respondError(
+                    status = HttpStatusCode.BadGateway,
+                    content = """
+                    {
+                        error: "bad gateway"
+                    }
+                """.trimIndent(),
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+            val networkService = NetworkService(client = KtorClient.getClient(engine))
+            assertFails {
+                networkService.fetchArtwork(id = 1)
+            }
+        }
     }
 
 }
