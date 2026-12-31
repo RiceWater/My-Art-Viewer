@@ -9,11 +9,6 @@ data class ArtworkSummaryListResponse(
 )
 
 @Serializable
-data class ArtworkSummaryDataResponse(
-    val data: ArtworkSummaryResponse
-)
-
-@Serializable
 data class ArtworkSummaryResponse(
     val id: Int,
     val title: String,
@@ -34,6 +29,12 @@ fun ArtworkSummaryResponse.toDomain(): ArtworkSummary = ArtworkSummary(
     isFavorite = false
 )
 
+@Serializable
+data class ArtworkDataResponse(
+    val data: ArtworkResponse
+)
+
+@Serializable
 data class ArtworkResponse(
     val id: Int,
     val title: String,
