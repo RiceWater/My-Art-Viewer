@@ -9,23 +9,24 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+sealed interface DetailsUiState {
+    object Loading : DetailsUiState
+    data class NotLoading(val artwork: Artwork) : DetailsUiState
+    object Error : DetailsUiState
+}
+
 class DetailsViewModel(
     val networkRepositoryImpl: NetworkRepository
 ) : ViewModel() {
-
-    private val _screenState = MutableStateFlow(ScreenState.LOADING)
-    val screenState: StateFlow<ScreenState>
-        get() = _screenState.asStateFlow()
-
-    private val _uiStateFlow: MutableStateFlow<Artwork?> = MutableStateFlow(null)
-    val uiStateFlow: StateFlow<Artwork?>
+    private val _uiStateFlow: MutableStateFlow<DetailsUiState> =
+        MutableStateFlow(DetailsUiState.Loading)
+    val uiStateFlow: StateFlow<DetailsUiState>
         get() = _uiStateFlow.asStateFlow()
 
     fun fetchArtwork(id: Int) {
         viewModelScope.launch {
             val artwork = networkRepositoryImpl.fetchArtwork(id = id)
-            _uiStateFlow.update { artwork }
-            _screenState.update { ScreenState.NOTLOADING }
+            _uiStateFlow.update { DetailsUiState.NotLoading(artwork = artwork) }
         }
     }
 }
