@@ -1,5 +1,7 @@
 package com.willchu.myartviewer.domains.details
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Grid
@@ -7,13 +9,16 @@ import androidx.compose.foundation.layout.GridTrackSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.willchu.myartviewer.R
+import com.willchu.myartviewer.domains.details.components.DisplayChip
 import com.willchu.myartviewer.domains.shared.components.CenteredLoadingView
 import com.willchu.myartviewer.domains.shared.components.NoInternetView
 import com.willchu.myartviewer.ui.theme.MyArtViewerTheme
@@ -57,15 +63,25 @@ fun DetailsScreen(
                     contentDescription = artwork.title
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    Text(artwork.medium)
-                    if (artwork.isPublicDomain) {
-                        Row {
-                            Icon(
-                                painter = painterResource(R.drawable.globe),
-                                contentDescription = stringResource(R.string.globe)
+                    DisplayChip(
+                        artwork.medium,
+                        modifier = Modifier
+                            .border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outline,
+                                shape = RoundedCornerShape(size = 8.dp)
                             )
-                            Text(stringResource(R.string.public_domain))
-                        }
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
+                    if (artwork.isPublicDomain) {
+                        DisplayChip(
+                            text = stringResource(R.string.public_domain),
+                            resourceId = R.drawable.globe,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(size = 8.dp))
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
                     }
                 }
                 Text(artwork.title)
@@ -103,8 +119,8 @@ fun DetailsScreen(
     }
 }
 
-@Composable
 @Preview(showBackground = true)
+@Composable
 fun DetailsScreenPreview() {
     MyArtViewerTheme {
         DetailsScreen(artworkId = 1)
