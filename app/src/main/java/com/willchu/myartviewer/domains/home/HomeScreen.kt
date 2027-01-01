@@ -1,11 +1,9 @@
 package com.willchu.myartviewer.domains.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SearchBar
@@ -16,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -25,6 +22,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.willchu.myartviewer.R
 import com.willchu.myartviewer.domains.home.components.ArtworkSummaryScrollView
+import com.willchu.myartviewer.domains.shared.components.CenteredLoadingView
 import com.willchu.myartviewer.domains.shared.components.NoInternetView
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,12 +40,7 @@ fun HomeScreen(
         }
     }
     if (!hasInitialFetchCompleted && artworkSummaryPagingItems.loadState.refresh is LoadState.Loading) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator()
-        }
+        CenteredLoadingView(modifier = Modifier.fillMaxSize())
     } else {
         Column(
             modifier = modifier,
@@ -81,12 +74,7 @@ fun HomeScreen(
 
             when (artworkSummaryPagingItems.loadState.refresh) {
                 is LoadState.Loading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
+                    CenteredLoadingView(modifier = Modifier.fillMaxSize())
                 }
 
                 is LoadState.Error -> {
