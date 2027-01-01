@@ -2,6 +2,8 @@ package com.willchu.myartviewer.domains.details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.willchu.myartviewer.domains.shared.KtorClient
+import com.willchu.myartviewer.domains.shared.NetworkService
 import com.willchu.myartviewer.domains.shared.models.Artwork
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +18,11 @@ sealed interface DetailsUiState {
 }
 
 class DetailsViewModel(
-    val networkRepositoryImpl: NetworkRepository
+    val networkRepositoryImpl: NetworkRepository = NetworkRepositoryImpl(
+        networkService = NetworkService(
+            client = KtorClient.getClient()
+        )
+    )
 ) : ViewModel() {
     private val _uiStateFlow: MutableStateFlow<DetailsUiState> =
         MutableStateFlow(DetailsUiState.Loading)
