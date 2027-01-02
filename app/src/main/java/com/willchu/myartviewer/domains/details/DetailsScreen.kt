@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.willchu.myartviewer.R
+import com.willchu.myartviewer.domains.details.components.CustomGridRow
 import com.willchu.myartviewer.domains.details.components.DisplayChip
 import com.willchu.myartviewer.domains.shared.components.CenteredLoadingView
 import com.willchu.myartviewer.domains.shared.components.NoInternetView
@@ -137,7 +138,7 @@ fun DetailsScreen(
                             .background(Color.Gray)
                     ) {
                         gridDetails.forEach {
-                            val modifier = when (it) {
+                            val rowModifier = when (it) {
                                 gridDetails.first() -> {
                                     val cornerShape =
                                         RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
@@ -150,8 +151,6 @@ fun DetailsScreen(
                                             shape = cornerShape
                                         )
                                         .padding(vertical = 8.dp, horizontal = 16.dp)
-
-
                                 }
 
                                 gridDetails.last() -> {
@@ -166,7 +165,6 @@ fun DetailsScreen(
                                             shape = cornerShape
                                         )
                                         .padding(vertical = 8.dp, horizontal = 16.dp)
-
                                 }
 
                                 else -> {
@@ -179,20 +177,11 @@ fun DetailsScreen(
                                         .padding(vertical = 8.dp, horizontal = 16.dp)
                                 }
                             }
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                modifier = modifier
-                            ) {
-                                Text(
-                                    it.first,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    modifier = Modifier.fillMaxWidth(0.3f)
-                                )
-                                Text(
-                                    it.second,
-                                    style = MaterialTheme.typography.labelMedium,
-                                )
-                            }
+                            CustomGridRow(
+                                label = it.first,
+                                value = it.second,
+                                modifier = rowModifier
+                            )
                         }
                     }
                 }
@@ -200,6 +189,7 @@ fun DetailsScreen(
         }
     }
 }
+
 
 @Preview(showBackground = true)
 @Composable
