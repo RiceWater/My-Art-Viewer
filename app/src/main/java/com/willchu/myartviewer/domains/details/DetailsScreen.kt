@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +23,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -61,7 +64,6 @@ fun DetailsScreen(
                 verticalArrangement = Arrangement.spacedBy(0.dp),
                 modifier = modifier
                     .verticalScroll(scrollState)
-                    .background(Color.Green)
             ) {
                 AsyncImage(
                     model = artwork.imageLink,
@@ -116,8 +118,18 @@ fun DetailsScreen(
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
+                        if (artwork.description != artwork.previewDescription) {
+                            Text(
+                                artwork.previewDescription,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Button(onClick = {}) {
+                                Text(stringResource(R.string.read_more))
+                            }
+                        }
                         Text(
-                            artwork.description,
+                            AnnotatedString.fromHtml(artwork.description),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -189,7 +201,6 @@ fun DetailsScreen(
         }
     }
 }
-
 
 @Preview(showBackground = true)
 @Composable
