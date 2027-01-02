@@ -21,7 +21,8 @@ class DetailsViewModel(
     val networkRepositoryImpl: NetworkRepository = NetworkRepositoryImpl(
         networkService = NetworkService(
             client = KtorClient.getClient()
-        )
+        ),
+        artworkResponseMapper = ArtworkResponseMapperImpl()
     )
 ) : ViewModel() {
     private val _uiStateFlow: MutableStateFlow<DetailsUiState> =

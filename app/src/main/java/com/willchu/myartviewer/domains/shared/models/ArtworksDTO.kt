@@ -57,18 +57,3 @@ data class ArtworkResponse(
     @SerialName("is_public_domain")
     val isPublicDomain: Boolean
 )
-
-fun ArtworkResponse.toDomain() = Artwork(
-    id = id,
-    title = title,
-    author = author ?: "Unknown",
-    imageLink = if (imageId == null) null else "https://www.artic.edu/iiif/2/$imageId/full/843,/0/default.jpg",
-    description = description ?: "No description provided",
-    date = date,
-    medium = medium,
-    dimensions = dimensions,
-    origin = origin,
-    department = department,
-    credit = credit,
-    isPublicDomain = isPublicDomain
-)

@@ -10,6 +10,7 @@ class MockNetworkRepositoryImpl : NetworkRepository {
             title = "String",
             author = "Author",
             imageLink = "https://www.artic.edu/iiif/2/unique-identifier/full/843,/0/default.jpg",
+            previewDescription = "Description",
             description = "Description",
             date = "Date",
             medium = "Medium used",
