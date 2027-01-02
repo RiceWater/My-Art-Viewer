@@ -1,13 +1,20 @@
 <resources>
+    <!-- Content Description -->
+    <string name="heart_icon">heart icon</string>
+    <string name="globe">globe</string>
+
+    <!-- Label -->
     <string name="app_name">My Art Viewer</string>
     <string name="no_internet">No Internet</string>
     <string name="cannot_reach_museum">Can\'t reach the museum</string>
     <string name="check_internet_try_again">Check your internet connection and try loading the collection again.</string>
     <string name="retry">Retry</string>
     <string name="public_domain">Public Domain</string>
-
-    <!-- Content Description -->
-    <string name="heart_icon">heart icon</string>
-    <string name="globe">globe</string>
     <string name="about_this_work">About this work</string>
+    <string name="department">Department</string>
+    <string name="origin">Origin</string>
+    <string name="dimensions">Dimensions</string>
+    <string name="medium">Medium</string>
+    <string name="date">Date</string>
+    <string name="credit">Credit</string>
 </resources>

@@ -4,13 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Grid
-import androidx.compose.foundation.layout.GridTrackSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -52,67 +53,148 @@ fun DetailsScreen(
         }
 
         else -> {
+            val scrollState = rememberScrollState()
+            val artwork = (uiState as DetailsUiState.NotLoading).artwork
+
             Column(
-                verticalArrangement = Arrangement.spacedBy(24.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
                 modifier = modifier
+                    .verticalScroll(scrollState)
+                    .background(Color.Green)
             ) {
-                val artwork = (uiState as DetailsUiState.NotLoading).artwork
                 AsyncImage(
                     model = artwork.imageLink,
                     error = painterResource(R.drawable.wall_art),
-                    contentDescription = artwork.title
+                    contentDescription = artwork.title,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 )
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    DisplayChip(
-                        artwork.medium,
-                        modifier = Modifier
-                            .border(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.outline,
-                                shape = RoundedCornerShape(size = 8.dp)
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp, vertical = 24.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            DisplayChip(
+                                artwork.medium,
+                                modifier = Modifier
+                                    .border(
+                                        width = 1.dp,
+                                        color = MaterialTheme.colorScheme.outline,
+                                        shape = RoundedCornerShape(size = 8.dp)
+                                    )
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
                             )
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                    )
-                    if (artwork.isPublicDomain) {
-                        DisplayChip(
-                            text = stringResource(R.string.public_domain),
-                            resourceId = R.drawable.globe,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(size = 8.dp))
-                                .background(MaterialTheme.colorScheme.secondaryContainer)
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                            if (artwork.isPublicDomain) {
+                                DisplayChip(
+                                    text = stringResource(R.string.public_domain),
+                                    resourceId = R.drawable.globe,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(size = 8.dp))
+                                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            artwork.title,
+                            style = MaterialTheme.typography.displayLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            artwork.author,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                }
-                Text(artwork.title)
-                Text(artwork.author)
-                Column {
-                    Text(stringResource(R.string.about_this_work))
-                    Text(artwork.description)
-                }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            stringResource(R.string.about_this_work),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            artwork.description,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
-                Grid(
-                    config = {
-                        column(0.3f)
-                        column(0.7f)
-                        repeat(6) {
-                            row(GridTrackSize.Auto)
+                    val gridDetails: List<Pair<String, String>> = buildList {
+                        add(Pair(stringResource(R.string.date), artwork.date))
+                        add(Pair(stringResource(R.string.medium), artwork.medium))
+                        add(Pair(stringResource(R.string.dimensions), artwork.dimensions))
+                        add(Pair(stringResource(R.string.origin), artwork.origin))
+                        add(Pair(stringResource(R.string.department), artwork.department))
+                        add(Pair(stringResource(R.string.credit), artwork.credit))
+                    }
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy((-1).dp),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color.Gray)
+                    ) {
+                        gridDetails.forEach {
+                            val modifier = when (it) {
+                                gridDetails.first() -> {
+                                    val cornerShape =
+                                        RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clip(cornerShape)
+                                        .border(
+                                            width = 1.dp,
+                                            color = MaterialTheme.colorScheme.outlineVariant,
+                                            shape = cornerShape
+                                        )
+                                        .padding(vertical = 8.dp, horizontal = 16.dp)
+
+
+                                }
+
+                                gridDetails.last() -> {
+                                    val cornerShape =
+                                        RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp)
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clip(cornerShape)
+                                        .border(
+                                            width = 1.dp,
+                                            color = MaterialTheme.colorScheme.outlineVariant,
+                                            shape = cornerShape
+                                        )
+                                        .padding(vertical = 8.dp, horizontal = 16.dp)
+
+                                }
+
+                                else -> {
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .border(
+                                            width = 1.dp,
+                                            color = MaterialTheme.colorScheme.outlineVariant
+                                        )
+                                        .padding(vertical = 8.dp, horizontal = 16.dp)
+                                }
+                            }
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                modifier = modifier
+                            ) {
+                                Text(
+                                    it.first,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    modifier = Modifier.fillMaxWidth(0.3f)
+                                )
+                                Text(
+                                    it.second,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Date")
-                    Text(artwork.date)
-                    Text("Medium")
-                    Text(artwork.medium)
-                    Text("Dimensions")
-                    Text(artwork.dimensions)
-                    Text("Origin")
-                    Text(artwork.origin)
-                    Text("Department")
-                    Text(artwork.department)
-                    Text("Credit")
-                    Text(artwork.credit)
+                    }
                 }
             }
         }
