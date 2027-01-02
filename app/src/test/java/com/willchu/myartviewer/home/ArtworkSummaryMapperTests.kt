@@ -1,4 +1,4 @@
-package com.willchu.myartviewer
+package com.willchu.myartviewer.home
 
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummary
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummaryResponse

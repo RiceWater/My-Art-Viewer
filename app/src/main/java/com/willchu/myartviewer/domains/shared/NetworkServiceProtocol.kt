@@ -1,5 +1,6 @@
 package com.willchu.myartviewer.domains.shared
 
+import com.willchu.myartviewer.domains.shared.models.ArtworkDataResponse
 import com.willchu.myartviewer.domains.shared.models.ArtworkSummaryListResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -11,6 +12,7 @@ import kotlinx.coroutines.withContext
 
 interface NetworkServiceProtocol {
     suspend fun fetchArtworkSummaries(page: Int, query: String): ArtworkSummaryListResponse
+    suspend fun fetchArtwork(id: Int): ArtworkDataResponse
 }
 
 class NetworkService(val client: HttpClient) : NetworkServiceProtocol {
@@ -32,6 +34,15 @@ class NetworkService(val client: HttpClient) : NetworkServiceProtocol {
             }
 
             return@withContext response.body<ArtworkSummaryListResponse>()
+        }
+    }
+
+    override suspend fun fetchArtwork(id: Int): ArtworkDataResponse {
+        return withContext(Dispatchers.IO) {
+            val result = client.request(urlString = "artworks/$id") {
+                method = HttpMethod.Get
+            }
+            return@withContext result.body()
         }
     }
 }
